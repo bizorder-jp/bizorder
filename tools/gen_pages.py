@@ -217,6 +217,10 @@ if os.path.isdir('yougo/t'): rows+=[(f'/yougo/t/{n}.html',YG_LM) for n in sorted
 # /mba/(社会人MBA比較。tools/gen_mba_pages.py が作る)も、ファイルがあれば入れる。作り直しで消えないように(2026-12-20 クロ)
 MBA_LM='2026-12-20'
 if os.path.isdir('mba'): rows+=[('/mba/',MBA_LM),('/mba/c/',MBA_LM)]+[(f'/mba/{d}/{x}',MBA_LM) for d in ('c','s','area') if os.path.isdir(f'mba/{d}') for x in sorted(os.listdir(f'mba/{d}')) if x.endswith('.html') and x!='index.html']
+# /chirashi/(かごくらべ)も、ファイルがあれば入れる。作り直しで消えないように。更新日は価格データの日付(2026-12-27 スミス)
+if os.path.isfile('chirashi/data/offers.json'):
+    KG_LM=json.load(open('chirashi/data/offers.json',encoding='utf8'))['updated']
+    rows+=[('/chirashi/',KG_LM)]+[(f'/chirashi/{x}',KG_LM) for x in sorted(os.listdir('chirashi')) if x.endswith('.html') and x!='index.html']
 open('sitemap.xml','w',encoding='utf8').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{BASE}{p}</loc><lastmod>{d}</lastmod></url>\n' for p,d in rows)+'</urlset>\n')
 # ---- アプリ側の語数表記
 s=open('index.html',encoding='utf8').read()
