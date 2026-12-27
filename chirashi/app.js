@@ -13,7 +13,7 @@ const DOT = '<i class="dot on"></i>', LEG = `${DOT}赤い丸=チラシの特売�
 const full = (el, n) => { el.className = 'err'; el.textContent = `選べるのは5つまでです。「${n}」を選ぶには、先に緑のチェーンを1つ押して外してください。`; el.scrollIntoView({ block: 'nearest' }); };
 const need = () => !S.home && S.mode === 'area';
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
-let HIST = null, D, SEA, CHN, LNK, small = 0, PREF, CITY, STN, SIX, map, all = false, near = [], word = '', seq = 0, labs = []; const chunk = {};
+let HIST = null, D, SEA, CHN, LNK, small = 0, PREF, CITY, STN, SIX, map, all = false, near = [], word = '', seq = 0, labs = [], zin = false, mk = null; const chunk = {};
 const pad = x => String(x).padStart(2, '0'), iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, TODAY = iso(new Date());
 const day = s => { const d = new Date(s + 'T00:00'); return `${d.getMonth() + 1}/${d.getDate()}(${'日月火水木金土'[d.getDay()]})`; };
 const nz = s => s.normalize('NFKC').replace(/\s/g, '').replace(/[ヶヵがケ]/g, 'ケ').replace(/[之のノ]/g, 'ノ'), kana = s => s.normalize('NFKC').toLowerCase().replace(/[ぁ-ん]/g, c => String.fromCharCode(c.charCodeAt(0) + 96));
@@ -157,18 +157,21 @@ function table(L, P) {
 const fc = f => ({ type: 'FeatureCollection', features: f }), pt = (lo, la, p) => ({ type: 'Feature', properties: p, geometry: { type: 'Point', coordinates: [lo, la] } });
 function circle() { const c = [], k = 111320 * Math.cos(S.lat * Math.PI / 180); for (let i = 0; i <= 72; i++) { const t = i * Math.PI / 36; c.push([S.lon + S.r * Math.cos(t) / k, S.lat + S.r * Math.sin(t) / 110950]); } return fc([{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [c] } }]); }
 const fit = () => { if (!map) return; const c = circle().features[0].geometry.coordinates[0]; map.fitBounds([[c[36][0], c[54][1]], [c[0][0], c[18][1]]], { padding: 24, duration: 0 }); };
+// 場所を探したとき(zin)は、その地点を大きく映す。半径のボタンを押すと、円の全体に戻る
+const look = () => { if (!map) return; if (zin) map.jumpTo({ center: [S.lon, S.lat], zoom: 14 }); else fit(); };
+const pin = () => { if (!map) return; if (!mk) mk = new maplibregl.Marker({ color: '#1f5a41' }); mk.setLngLat([S.lon, S.lat]).addTo(map); mk.getElement().style.pointerEvents = 'none'; };
 async function initMap() {
   let st, plain = false; try { if (!PROD) throw 0; st = await fetch('https://tiles.openfreemap.org/styles/liberty', { signal: AbortSignal.timeout(10000) }).then(r => { if (!r.ok) throw 0; return r.json(); }); for (const l of st.layers) if (l.type === 'symbol' && l.layout && /name/.test(JSON.stringify(l.layout['text-field'] || ''))) l.layout['text-field'] = ['coalesce', ['get', 'name:ja'], ['get', 'name']]; }
   catch (e) { plain = true; st = { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#eef4e4' } }] }; }
   map = new maplibregl.Map({ container: 'map', style: st, center: [S.lon, S.lat], zoom: 13, minZoom: 4, dragRotate: false, pitchWithRotate: false, cooperativeGestures: false, attributionControl: { compact: true } }); map.touchZoomRotate.disableRotation(); map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
   map.on('load', () => {
     map.addSource('ci', { type: 'geojson', data: circle() }); map.addLayer({ id: 'cf', type: 'fill', source: 'ci', paint: { 'fill-color': '#16784a', 'fill-opacity': .08 } }); map.addLayer({ id: 'cl', type: 'line', source: 'ci', paint: { 'line-color': '#16784a', 'line-width': 2 } });
-    map.addSource('st', { type: 'geojson', data: fc([]), attribution: '店舗 © OpenStreetMap' }); map.addLayer({ id: 'st', type: 'circle', source: 'st', paint: { 'circle-radius': ['case', ['==', ['get', 'on'], 1], 9, 6], 'circle-color': ['case', ['==', ['get', 'on'], 1], '#d4351c', '#8f8a7d'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } }); drawArea(); fit();
+    map.addSource('st', { type: 'geojson', data: fc([]), attribution: '店舗 © OpenStreetMap' }); map.addLayer({ id: 'st', type: 'circle', source: 'st', paint: { 'circle-radius': ['case', ['==', ['get', 'on'], 1], 9, 6], 'circle-color': ['case', ['==', ['get', 'on'], 1], '#d4351c', '#8f8a7d'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } }); drawArea(); pin(); look();
   });
   map.on('click', e => { const h = map.queryRenderedFeatures([[e.point.x - 8, e.point.y - 8], [e.point.x + 8, e.point.y + 8]], { layers: ['st'] }); if (h.length) { const q = near[h[0].properties.i], el = document.createElement('div'); el.className = 'pop'; el.innerHTML = `<b>${E(q.n)}</b><button type="button">チラシを見る</button>`; const p = new maplibregl.Popup({ offset: 12, focusAfterOpen: false }).setLngLat([q.lo, q.la]).setDOMContent(el).addTo(map); el.querySelector('button').onclick = () => { p.remove(); choose(q, true); }; return; } move(e.lngLat.lat, e.lngLat.lng, '選んだ場所'); });
   if (plain) map.on('moveend', () => { labs.forEach(m => m.remove()); labs = []; const b = map.getBounds(), put = []; for (const x of STN) { if (labs.length > 24) break; if (!b.contains([x[2], x[1]])) continue; const p = map.project([x[2], x[1]]); if (put.some(q => Math.abs(q.x - p.x) < 70 && Math.abs(q.y - p.y) < 18)) continue; put.push(p); const el = document.createElement('div'); el.className = 'lab'; el.textContent = x[0] + '駅'; labs.push(new maplibregl.Marker({ element: el }).setLngLat([x[2], x[1]]).addTo(map)); } });
 }
-function move(la, lo, n) { if (!kanto(la, lo)) { $('msg').textContent = OUT; return; } pick = null; S.lat = +la.toFixed(6); S.lon = +lo.toFixed(6); S.name = n; all = false; fit(); return stores(); }
+function move(la, lo, n, z) { if (!kanto(la, lo)) { $('msg').textContent = OUT; return; } pick = null; S.lat = +la.toFixed(6); S.lon = +lo.toFixed(6); S.name = n; all = false; pin(); if (z) zin = true; if (zin && !z) map.easeTo({ center: [S.lon, S.lat] }); else look(); return stores(); }
 const KJ = '〇一二三四五六七八九', kn = t => t.includes('十') ? ((a, b) => (a ? KJ.indexOf(a) : 1) * 10 + (b ? KJ.indexOf(b) : 0))(...t.split('十')) : KJ.indexOf(t);
 const adr = s => nz(s).replace(/([一二三四五六七八九十]+)丁目/g, (_, t) => kn(t) + '丁目').replace(/(\d)[‐−ー–—ｰ―－](?=\d)/g, '$1-').replace(/^日本国?/, '').replace(/大字|^字/g, ''), AD = {}, ad = p => AD[p] || (AD[p] = J(`data/a/${p}.json`).catch(e => { delete AD[p]; throw e; }));
 const pn = c => +c[0].slice(0, 2), KC = () => CITY.filter(c => pn(c) >= 8 && pn(c) <= 14);
@@ -205,7 +208,7 @@ async function find(q) {
 }
 // ---------- 操作 ----------
 function bind(form, box, out, msg) {
-  const go = x => { hits([]); box.value = ''; S.home = x[3]; S.mode = 'area'; move(x[1], x[2], x[3]); if (map) setTimeout(() => { map.resize(); fit(); }, 60); window.scrollTo(0, 0); };
+  const go = x => { const top = need(); hits([]); box.value = ''; S.home = x[3]; S.mode = 'area'; move(x[1], x[2], x[3], true); if (map) setTimeout(() => { map.resize(); look(); }, 60); if (top) window.scrollTo(0, 0); };
   const hits = L => { out.innerHTML = ''; for (const x of L) { const b = document.createElement('button'); b.type = 'button'; b.textContent = x[0]; b.onclick = () => go(x); out.append(b); } };
   form.onsubmit = async e => { e.preventDefault(); const q = box.value.trim(); hits([]); if (!q) { msg.textContent = '郵便番号か市区町村を入れてください。'; return; } msg.textContent = '探しています…'; let r = []; try { r = await find(q); } catch (x) {} msg.textContent = ''; const all0 = r.length; r = r.filter(x => kanto(x[1], x[2])); if (!r.length) { msg.textContent = all0 ? OUT : 'その場所は見つかりませんでした。いまは関東(1都6県)だけに対応しています。郵便番号7けたか、「平塚市」のような市区町村名で入れてみてください。'; return; } r.length === 1 ? go(r[0]) : hits(r); };
 }
@@ -215,7 +218,7 @@ function here(msg) {
   const bs = [...document.querySelectorAll('.here')], end = t => { bs.forEach(b => b.disabled = false); msg().textContent = t; }; bs.forEach(b => b.disabled = true); msg().textContent = '現在地を調べています…';
   navigator.geolocation.getCurrentPosition(async p => {
     const { latitude: la, longitude: lo, accuracy: ac } = p.coords; if (!kanto(la, lo) || cityOf(la, lo)[2] && Math.hypot((cityOf(la, lo)[2] - la) * 111, (cityOf(la, lo)[3] - lo) * 90) > 60) return end('現在地が関東の外のようです。' + OUT);
-    S.home = '現在地'; S.mode = 'area'; await move(la, lo, '現在地'); if (map) { map.resize(); fit(); } window.scrollTo(0, 0);
+    const top = need(); S.home = '現在地'; S.mode = 'area'; await move(la, lo, '現在地', true); if (map) { map.resize(); look(); } if (top) window.scrollTo(0, 0);
     end(ac > 300 ? `現在地は約${ac < 1000 ? n0(Math.ceil(ac / 100) * 100) + 'm' : (ac / 1000).toFixed(1) + 'km'}ずれている場合があります。違うときは、地図を押して直してください。` : '');
   }, e => end(e.code === 1 ? '現在地の利用が許可されていません。ブラウザの設定で位置情報を許可するか、郵便番号か市区町村で探してください。' : '現在地がわかりませんでした。もう一度押すか、郵便番号か市区町村で探してください。'), { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
 }
@@ -227,8 +230,8 @@ $('fcq').oninput = drawFc; $('fcgo').onclick = () => goFc(S.fc); $('fce').onclic
 $('skip').onclick = () => { S.home = S.name; draw(); if (map) setTimeout(() => { map.resize(); fit(); }, 60); }; $('chg').onclick = () => { S.home = ''; pick = null; draw(); $('fq').focus(); };
 $('favl').onclick = e => { const x = e.target.closest('[data-x]'), g = e.target.closest('[data-g]'); if (x) { S.fav.splice(+x.dataset.x, 1); draw(); } else if (g) { const f = S.fav[+g.dataset.g]; choose({ ...f, c: chainOf(f.n, +cityOf(f.la, f.lo)[0].slice(0, 2)) }, true); } };
 $('rad').innerHTML = [1000, 2000, 3000, 5000, 10000].map(r => `<button type="button" data-r="${r}">${r < 1000 ? r + 'm' : r / 1000 + 'km'}</button>`).join('');
-$('rad').onclick = e => { const b = e.target.closest('button'); if (b) { S.r = +b.dataset.r; all = false; fit(); stores(); } };
-$('tab').onclick = e => { const b = e.target.closest('button'); if (b) { S.mode = b.dataset.m; draw(); if (S.mode === 'area' && map) { map.resize(); fit(); } } };
+$('rad').onclick = e => { const b = e.target.closest('button'); if (b) { S.r = +b.dataset.r; all = false; zin = false; fit(); stores(); } };
+$('tab').onclick = e => { const b = e.target.closest('button'); if (b) { S.mode = b.dataset.m; draw(); if (S.mode === 'area' && map) { map.resize(); look(); } } };
 $('stl').onclick = e => { const t = e.target.closest('.star'); if (t) return star(near[+t.dataset.s]); const b = e.target.closest('.sn'); if (b) choose(near[+b.dataset.i], true); };
 $('more').onclick = () => { all = !all; drawArea(); };
 $('cl').onclick = e => { const b = e.target.closest('button'); if (!b) return; const n = b.dataset.c; if (S.ch.includes(n)) S.ch = S.ch.filter(x => x !== n); else if (S.ch.length >= 5) return full($('cn'), n); else S.ch = [...S.ch, n]; draw(); };
