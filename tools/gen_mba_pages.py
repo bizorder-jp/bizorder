@@ -65,7 +65,7 @@ assert len(S) == len(SLUG), (len(S), len(SLUG))
 for s, sl in zip(S, SLUG): s['slug'] = sl
 
 OUT.mkdir(exist_ok=True); (OUT/'s').mkdir(exist_ok=True); (OUT/'area').mkdir(exist_ok=True)
-(OUT/'style.css').write_text(css + '\n#dBody h2.bh{font-size:18px;margin-bottom:8px;border-left:3px solid var(--gold);padding-left:10px}.pg h3{font-size:16px;border:0;padding:0;margin:0}.crumb{font-size:13px;color:var(--mute);padding:10px 0 0}.crumb a{color:var(--acc)}.lead{color:var(--mute);margin:6px 0 0}.links{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}.links a{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:6px 12px;text-decoration:none;color:var(--ink);font-size:14px}.links a:hover{border-color:var(--acc);color:var(--acc)}.sl{display:grid;gap:10px}.sl a{color:var(--ink)}\n', encoding='utf-8')
+(OUT/'style.css').write_text(css + '\ntable.cost{width:100%;border-collapse:collapse;font-size:14px}.cost a{color:var(--ink)}.cost th,.cost td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}@media(max-width:600px){.cost thead{display:none}.cost tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}.cost td{display:block;border:0;padding:2px 10px}.cost td:not(:first-child)::before{content:attr(data-l)":";color:var(--mute)}#dBody .bai td{border:0;padding:1px 0}#dBody .bai td:not(:first-child){display:inline-block;margin-right:12px}#dBody .bai td:last-child{display:block}}#dBody h2.bh{font-size:18px;margin-bottom:8px;border-left:3px solid var(--gold);padding-left:10px}.pg h3{font-size:16px;border:0;padding:0;margin:0}.crumb{font-size:13px;color:var(--mute);padding:10px 0 0}.crumb a{color:var(--acc)}.lead{color:var(--mute);margin:6px 0 0}.links{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}.links a{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:6px 12px;text-decoration:none;color:var(--ink);font-size:14px}.links a:hover{border-color:var(--acc);color:var(--acc)}.sl{display:grid;gap:10px}.sl a{color:var(--ink)}\n', encoding='utf-8')
 (OUT/'fac.js').write_text((SRC/'fac.js').read_text(encoding='utf-8'), encoding='utf-8')
 
 def topbar():
@@ -224,6 +224,49 @@ for old in (OUT/'c').glob('*.html'):
     if old.stem != 'index' and old.stem not in {m[0] for m in made}: old.unlink()
 ANGLE_LINKS = ''.join(f'<li><a href="/{DIR}/c/{m[0]}.html">{e(m[1])}</a></li>' for m in made)
 
+# ---- 倍率の一覧(1枚だけ。大学の公表値で確かめた学校だけ。2026-12-28 クロ・運営決定) ----
+# (slug, コース, 入学, 志願者, 合格者, 出典名, 出典URL, 大学のページで直接確かめたか)
+BAI = [
+ ('kyoto','一般選抜(筆記あり)','2026年4月',152,19,'京都大学 経営管理大学院','https://www.gsm.kyoto-u.ac.jp/',0),
+ ('hub','経営管理プログラム(夜間)','2026年4月',408,67,'一橋大学 合格実績','https://www.sba.hub.hit-u.ac.jp/admission/results/',1),
+ ('wbs','夜間主MBA','2026年4月',716,186,'早稲田大学ビジネススクール','https://www.waseda.jp/fcom/wbs/',0),
+ ('wbs','全日制MBA','2026年4月',169,44,'早稲田大学ビジネススクール','https://www.waseda.jp/fcom/wbs/',0),
+ ('tsukuba','経営学学位プログラム(博士前期・夜間)','2026年4月',134,35,'筑波大学 東京キャンパス案内','https://www.office.otsuka.tsukuba.ac.jp/wp/wp-content/uploads/2026/05/2026Tsukuba-tokyo.pdf',1),
+ ('tsukuba','国際経営プロフェッショナル専攻(英語)','2026年4月',132,36,'筑波大学 東京キャンパス案内','https://www.office.otsuka.tsukuba.ac.jp/wp/wp-content/uploads/2026/05/2026Tsukuba-tokyo.pdf',1),
+ ('kobe','社会人MBA(土曜中心)','2026年4月',234,73,'神戸大学MBA 入学生情報','https://mba.kobe-u.ac.jp/exam_information/22985/',1),
+ ('kyoto','特別選抜(書類と面接)','2026年4月',82,34,'京都大学 経営管理大学院','https://www.gsm.kyoto-u.ac.jp/',0),
+ ('hub','経営分析プログラム(全日制)','2026年4月',96,43,'一橋大学 合格実績','https://www.sba.hub.hit-u.ac.jp/admission/results/',1),
+ ('chuo','戦略経営研究科(4月入学)','2026年4月',141,69,'中央大学 過年度入試データ','https://www.chuo-u.ac.jp/academics/pro_graduateschool/business/mba_admission/',1),
+ ('chuo','戦略経営研究科(9月入学)','2026年9月',40,21,'中央大学 過年度入試データ','https://www.chuo-u.ac.jp/academics/pro_graduateschool/business/mba_admission/',1),
+ ('kwansei','企業経営戦略コース(春1次・春2次・秋の合計)','2026年度',112,84,'関西学院大学 入試情報','https://iba.kwansei.ac.jp/admission/',1),
+]
+BY = {s['slug']: s for s in S}
+BAI.sort(key=lambda r: -r[3]/r[4])
+b_h1 = '国内MBAの倍率一覧'
+b_url = f'{BASE}c/bairitsu.html'
+b_n = len({r[0] for r in BAI})
+b_title = ttl(f'国内MBAの倍率一覧【2026年度入学】志願者数・合格者数')
+b_desc = f'国内MBA{b_n}校{len(BAI)}コースの倍率を、大学が公表した志願者数と合格者数から計算して高い順に並べました(2026年度入学)。いちばん高いのは京都大学の一般選抜で8.0倍、一橋の夜間は6.1倍、早稲田の夜間主は3.8倍です。'
+b_row = lambda r: (f'<tr><td><a href="/{DIR}/s/{r[0]}.html"><b>{e(BY[r[0]]["n"])}</b></a><br><small>{e(r[1])}</small></td><td data-l="倍率"><b>{r[3]/r[4]:.1f}倍</b></td><td data-l="志願者">{r[3]}人</td><td data-l="合格者">{r[4]}人</td>'
+                   f'<td data-l="入学">{r[2]}</td><td data-l="出典"><a href="{r[6]}" target="_blank" rel="noopener">{e(r[5])}</a>{"" if r[7] else "※"}</td></tr>')
+b_rest = [s for s in S if s['t'] == 'MBA' and s['slug'] not in {r[0] for r in BAI}]
+FAQ_B = [('倍率はどう計算していますか?', '志願者数÷合格者数です。どの学校も同じ計算にそろえました。大学や予備校の記事が「受験者数÷合格者数」で出している倍率とは、少し違うことがあります。'),
+         ('倍率が低い学校は、入りやすいですか?', '倍率だけでは決まりません。実務経験の年数、筆記試験の有無、研究計画書の重さが学校で違うためです。出願の条件と選考の内容もあわせて見てください。'),
+         ('年によって倍率は変わりますか?', '変わります。たとえば一橋の経営管理プログラムは、2025年度の5.4倍から2026年度は6.1倍になりました。筑波の経営学学位プログラムは、2025年度の2.7倍から2026年度は3.8倍です。')]
+b_body = (f'<main class="wrap"><nav class="crumb"><a href="https://bizorder.jp/">{BRAND}</a> › <a href="/{DIR}/">{e(SITE)}</a> › <a href="/{DIR}/c/">条件から探す</a> › {b_h1}</nav>'
+  f'<div id="dBody" style="padding:14px 0 30px"><h1 style="font-size:clamp(24px,3.6vw,34px)">{b_h1}【2026年度入学】</h1>'
+  f'<p class="lead">志願者数と合格者数がわかる{b_n}校{len(BAI)}コースを、倍率の高い順に並べました。倍率は、どれも「志願者数÷合格者数」で計算しています({UPD}時点)。</p>'
+  f'<section class="box"><h2 class="bh">倍率の一覧(高い順)</h2><div style="overflow-x:auto"><table class="cost bai"><thead><tr><th>学校・コース</th><th>倍率</th><th>志願者</th><th>合格者</th><th>入学</th><th>出典</th></tr></thead><tbody>' + ''.join(map(b_row, BAI)) + '</tbody></table></div>'
+  '<p class="src" style="margin:10px 0 0">※の学校は、大学の公表値を複数の受験情報サイトで確かめました(リンク先は大学のサイト)。関西学院は、大学の表にある3回分の入試を合計しました。学校ごとの選考方法が違うため、倍率の順は難しさの順ではありません。</p></section>'
+  f'<section class="box"><h2 class="bh">ここに載せていない学校</h2><p>次の{len(b_rest)}校は、2026年度入学の志願者数と合格者数を、大学の公表値で確かめられていません。推定の数字は載せていません。</p><ul class="links">' + ''.join(f'<li><a href="/{DIR}/s/{s["slug"]}.html">{e(s["n"])}</a></li>' for s in b_rest) + '</ul></section>'
+  '<section class="box"><h2 class="bh">倍率の見方</h2>' + ''.join(f'<h3 style="margin-top:12px">{e(q)}</h3><p>{e(a)}</p>' for q, a in FAQ_B) + '</section>'
+  f'<section class="box"><h2 class="bh">ほかの条件で探す</h2><ul class="links"><li><a href="/{DIR}/">社会人MBA比較のトップ</a></li><li><a href="/{DIR}/c/cheap.html">学費が安い</a></li><li><a href="/{DIR}/c/yakan.html">夜間で通える</a></li><li><a href="/{DIR}/c/donichi.html">土日で通える</a></li><li><a href="/{DIR}/c/">条件の一覧</a></li></ul></section></div></main>')
+(OUT/'c'/'bairitsu.html').write_text(page(b_title, b_desc, b_url, [(BRAND,'https://bizorder.jp/'),(SITE,BASE),('条件から探す',BASE+'c/'),(b_h1,b_url)], b_body), encoding='utf-8')
+BAI_LI = f'<li><a href="/{DIR}/c/bairitsu.html">{b_h1}</a></li>'
+_ci = OUT/'c'/'index.html'; _t = _ci.read_text(encoding='utf-8'); assert '<ul class="links">' in _t
+_ci.write_text(_t.replace('<ul class="links">', '<ul class="links">'+BAI_LI, 1), encoding='utf-8')
+ANGLE_LINKS = BAI_LI + ANGLE_LINKS
+
 # ---- トップ(Artifactの版に SEO 用の手当て) ----
 h = src
 h = re.sub(r'<meta name="claude:search"[^>]*>\n?', '', h)
@@ -273,7 +316,7 @@ assert 'id="schools"' in h and 'claude:' not in h
 # ---- sitemap ----
 sm = (ROOT/'sitemap.xml').read_text(encoding='utf-8')
 sm = re.sub(rf'<url><loc>https://bizorder\.jp/{DIR}/[^<]*</loc><lastmod>[^<]*</lastmod></url>\n', '', sm)
-urls = [BASE, BASE+'c/'] + [f'{BASE}c/{m[0]}.html' for m in made if m[0] not in noindex] + [f'{BASE}area/{v}.html' for k, v in AREA.items() if any(k in s['ar'] for s in S)] + [f'{BASE}s/{s["slug"]}.html' for s in S]
+urls = [BASE, BASE+'c/', BASE+'c/bairitsu.html'] + [f'{BASE}c/{m[0]}.html' for m in made if m[0] not in noindex] + [f'{BASE}area/{v}.html' for k, v in AREA.items() if any(k in s['ar'] for s in S)] + [f'{BASE}s/{s["slug"]}.html' for s in S]
 sm = sm.replace('</urlset>', ''.join(f'<url><loc>{u}</loc><lastmod>{TODAY}</lastmod></url>\n' for u in urls) + '</urlset>')
 (ROOT/'sitemap.xml').write_text(sm, encoding='utf-8')
 print('ok', len(S), 'schools', len(urls), 'urls', 'noindex', sorted(noindex))
