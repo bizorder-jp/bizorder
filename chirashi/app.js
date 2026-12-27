@@ -41,7 +41,7 @@ async function stores() {
   draw();
 }
 // ---------- 価格 ----------
-const lastDay = () => D.offers.reduce((m, o) => o[2] > m ? o[2] : m, ''), tax = (c, p, t) => { const v = p * (t ? 110 : 108) / 100; return c.tax === 'exact' ? v.toLocaleString('ja-JP', { maximumFractionDigits: 2 }) : n0(Math.ceil(v - 1e-9)); };
+const lastDay = () => D.offers.reduce((m, o) => o[2] > m ? o[2] : m, ''), tax = (c, p, t) => { const v = p * (t ? 110 : 108) / 100; return c.tax === 'exact' ? v.toLocaleString('ja-JP', { maximumFractionDigits: 2 }) : c.tax === 'floor' ? n0(Math.floor(v + 1e-9)) : n0(Math.ceil(v - 1e-9)); };
 const unitOf = o => o[8] === 'g' || o[8] === 'ml' ? ['100' + o[8], o[9] / o[7] * 100] : o[8] === '袋' || o[8] === 'パック' || o[8] === '束' ? [null, o[9]] : ['1' + o[8], o[9] / o[7]];
 const on = o => S.day === 'all' || (o[1] <= S.day && o[2] >= S.day);
 const favTop = L => [...L].sort((x, y) => S.fc.includes(y.name) - S.fc.includes(x.name));

@@ -54,6 +54,7 @@ n0=lambda x:f'{round(x):,}'
 def tax(o):
     v=o[9]*(110 if o[10]=='酒' else 108)/100
     if CH[o[0]].get('tax')=='exact': return f'{v:,.2f}'.rstrip('0').rstrip('.')
+    if CH[o[0]].get('tax')=='floor': return f'{int(v+1e-9):,}'
     return f'{int(-(-(v-1e-9)//1)):,}'
 def unit(o):
     if o[8] in('g','ml'): return '100'+o[8],o[9]/o[7]*100
