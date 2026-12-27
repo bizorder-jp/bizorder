@@ -13,7 +13,7 @@ const DOT = '<i class="dot on"></i>', LEG = `${DOT}赤い丸=チラシの特売�
 const full = (el, n) => { el.className = 'err'; el.textContent = `選べるのは5つまでです。「${n}」を選ぶには、先に緑のチェーンを1つ押して外してください。`; el.scrollIntoView({ block: 'nearest' }); };
 const need = () => !S.home && S.mode === 'area';
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
-let HIST = null, D, SEA, CHN, LNK, small = 0, PREF, CITY, STN, SIX, map, all = false, near = [], word = '', seq = 0, labs = [], zin = false, mk = null; const chunk = {};
+let HIST = null, D, SEA, CHN, LNK, small = 0, PREF, CITY, STN, SIX, map, all = false, near = [], ext = [], word = '', seq = 0, labs = [], zin = false, mk = null; const chunk = {};
 const pad = x => String(x).padStart(2, '0'), iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, TODAY = iso(new Date());
 const day = s => { const d = new Date(s + 'T00:00'); return `${d.getMonth() + 1}/${d.getDate()}(${'日月火水木金土'[d.getDay()]})`; };
 const nz = s => s.normalize('NFKC').replace(/\s/g, '').replace(/[ヶヵがケ]/g, 'ケ').replace(/[之のノ]/g, 'ノ'), kana = s => s.normalize('NFKC').toLowerCase().replace(/[ぁ-ん]/g, c => String.fromCharCode(c.charCodeAt(0) + 96));
@@ -27,13 +27,15 @@ const chainOf = (n, pf) => D.chains.find(c => c.rx.test(n) && c.pref.includes(pf
 const official = n => LNK.find(l => l.rx.test(n)), big = n => CHN.some(c => n.normalize('NFKC').startsWith(c[0])) || !!official(n);
 // 名前のない店に、公式の位置(200m以内)から店名を付ける
 const named = (n, la, lo) => { const h = (D.names || []).find(x => x[0] === n && Math.hypot((x[1] - la) * 110950, (x[2] - lo) * 90500) < 250); return h ? h[3] : n; };
+// 円の中で価格を比べられるチェーンが3つより少ないときは、10kmまで近い順に足す(1つだけでは比べられないため)
+const WIDE = 10000, MINC = 3;
 async function stores() {
-  const my = ++seq, { lat, lon, r } = S, a = r / 111000, kx = 111320 * Math.cos(lat * Math.PI / 180), b = r / kx, ms = [];
+  const my = ++seq, { lat, lon, r } = S, a = Math.max(r, WIDE) / 111000, kx = 111320 * Math.cos(lat * Math.PI / 180), b = Math.max(r, WIDE) / kx, ms = [];
   for (let i = Math.floor((lat - a) * 1.5); i <= Math.floor((lat + a) * 1.5); i++) for (let j = Math.floor(lon - b - 100); j <= Math.floor(lon + b - 100); j++) ms.push(pad(i) + pad(j));
   try {
     const L = (await Promise.all(ms.map(sload))).flat(); if (my !== seq) return; const pf = +cityOf(lat, lon)[0].slice(0, 2);
-    near = L.filter(x => x[0] < 2 && x[1] && (!PROD || kanto(x[2] / 1e5, x[3] / 1e5))).map(x => { const n = named(x[1], x[2] / 1e5, x[3] / 1e5); return n === x[1] ? x : [x[0], n, x[2], x[3]]; }).map(x => ({ n: x[1], la: x[2] / 1e5, lo: x[3] / 1e5, d: Math.hypot((x[2] / 1e5 - lat) * 110950, (x[3] / 1e5 - lon) * kx), c: chainOf(x[1], pf), f: official(x[1]) })).filter(q => q.d <= r).sort((p, q) => !!q.c - !!p.c || p.d - q.d); const all0 = near.length; near = near.filter(q => big(q.n)); small = all0 - near.length; $('msg').textContent = '';
-  } catch (e) { if (my !== seq) return; near = []; $('msg').textContent = '店のデータを読み込めませんでした。半径を押し直してください。'; }
+    near = L.filter(x => x[0] < 2 && x[1] && (!PROD || kanto(x[2] / 1e5, x[3] / 1e5))).map(x => { const n = named(x[1], x[2] / 1e5, x[3] / 1e5); return n === x[1] ? x : [x[0], n, x[2], x[3]]; }).map(x => ({ n: x[1], la: x[2] / 1e5, lo: x[3] / 1e5, d: Math.hypot((x[2] / 1e5 - lat) * 110950, (x[3] / 1e5 - lon) * kx), c: chainOf(x[1], pf), f: official(x[1]) })).sort((p, q) => !!q.c - !!p.c || p.d - q.d); ext = near.filter(q => q.c && q.d <= WIDE); near = near.filter(q => q.d <= r); const all0 = near.length; near = near.filter(q => big(q.n)); small = all0 - near.length; $('msg').textContent = '';
+  } catch (e) { if (my !== seq) return; near = ext = []; $('msg').textContent = '店のデータを読み込めませんでした。半径を押し直してください。'; }
   draw();
 }
 // ---------- 価格 ----------
@@ -41,7 +43,10 @@ const lastDay = () => D.offers.reduce((m, o) => o[2] > m ? o[2] : m, ''), tax = 
 const unitOf = o => o[8] === 'g' || o[8] === 'ml' ? ['100' + o[8], o[9] / o[7] * 100] : o[8] === '袋' || o[8] === 'パック' || o[8] === '束' ? [null, o[9]] : ['1' + o[8], o[9] / o[7]];
 const on = o => S.day === 'all' || (o[1] <= S.day && o[2] >= S.day);
 const favTop = L => [...L].sort((x, y) => S.fc.includes(y.name) - S.fc.includes(x.name));
-const picked = () => favTop(picks()), picks = () => S.mode === 'area' && pick ? (pick.c ? [pick.c] : []) : S.mode === 'area' ? D.chains.filter(c => near.some(q => q.c === c)) : D.chains.filter(c => S.ch.includes(c.name));
+// 近所のチェーンを近い順に。円の外から足した分は out=true
+const uniq = L => [...new Set(L.map(q => q.c).filter(Boolean))], around = () => { const a = uniq(near); return [...a, ...uniq(ext).filter(c => !a.includes(c)).slice(0, Math.max(0, MINC - a.length))]; };
+const dist = d => d < 1000 ? n0(Math.round(d / 10) * 10) + 'm' : (d / 1000).toFixed(1) + 'km', nearest = c => near.find(q => q.c === c) || ext.find(q => q.c === c);
+const picked = () => favTop(picks()), picks = () => S.mode === 'area' && pick ? (pick.c ? [pick.c] : []) : S.mode === 'area' ? around() : D.chains.filter(c => S.ch.includes(c.name));
 const offers = () => { const ids = picked().map(c => c.id); return D.offers.filter(o => ids.includes(o[0]) && on(o)); };
 const rows = L => { const m = new Map(); for (const o of L) { const k = o[3] + o[4]; m.has(k) ? m.get(k).push(o) : m.set(k, [o]); } return [...m.values()]; };
 // 2チェーン以上・同じ単位のときだけ、割安を付ける
@@ -145,7 +150,16 @@ const SYM = { leaf: '<path d="M24 45C8 40 6 18 24 4c18 14 16 36 0 41z" fill="#5c
 const SYN = { '大根': 'root', 'ごぼう': 'earth', '里芋': 'earth', 'さつまいも': 'earth', '新じゃがいも': 'earth', 'れんこん': 'lotus', '長ねぎ': 'negi', 'みかん': 'orange', '柿': 'orange', 'りんご': 'apple', 'トマト': 'apple', 'いちご': 'berry', 'かに': 'crab', 'ぶり': 'fish', 'たら': 'fish', 'さけ': 'fish', 'さんま': 'fish', 'さば': 'fish', 'あじ': 'fish', 'いわし': 'fish', 'かつお': 'fish', 'たい': 'fish', 'さわら': 'fish', 'いさき': 'fish', 'うなぎ': 'fish' }, icon = k => `<svg viewBox="0 0 48 48" aria-hidden="true">${SYM[SYN[k] || 'leaf']}</svg>`;
 // 店名と価格を押すと、その会社の公式チラシのページへ
 const out = (c, h) => c.page && c.page !== '#' ? `<a class="out" href="${E(c.page)}" target="_blank" rel="noopener" title="${E(c.name)}の公式チラシを開く">${h}</a>` : h;
+// 表の上の案内:どの店をくらべているか/価格を載せていない近所のチェーンは、いちばん近い店のチラシへ
+function around2(P) {
+  if (S.mode !== 'area' || pick) { $('nb').innerHTML = ''; return; }
+  const far = P.filter(c => !near.some(q => q.c === c)), m = new Map(); for (const q of [...near].sort((a, b) => a.d - b.d)) if (!q.c && q.f && !m.has(q.f[0]) && !D.chains.some(c => c.name === q.f[0])) m.set(q.f[0], q);
+  const km = S.r / 1000 + 'km';
+  $('nb').innerHTML = (P.length ? `<p class="sub">くらべている店:${P.map(c => { const q = nearest(c); return q ? `${E(q.n)}(${dist(q.d)})` : E(c.name); }).join('、')}${far.length ? `<br>${km}の中だけでは少ないため、${E(far.map(c => c.name).join('・'))}は${km}より遠い店から足しています` : ''}</p>` : '')
+    + (m.size ? `<p style="font-weight:700;margin-top:10px">価格をまだ載せていない近所のチェーン</p><p class="sub">押すと、いちばん近い店のチラシか公式ページが開きます</p><div class="chips nbl">${[...m].slice(0, 12).map(([n, q]) => `<a href="${E(flyerOf(q).u)}" target="_blank" rel="noopener">${E(n)} <small>${dist(q.d)}</small></a>`).join('')}</div>` : '');
+}
 function table(L, P) {
+  around2(P);
   const cs = new Set(L.map(o => o[3])); if (S.cat && !cs.has(S.cat)) S.cat = '';
   $('cat').innerHTML = `<button type="button" data-k="" aria-pressed="${!S.cat}">すべて</button>` + D.cats.map(c => `<button type="button" data-k="${c[0]}" aria-pressed="${S.cat === c[0]}"${cs.has(c[0]) ? '' : ' disabled style="opacity:.45"'}>${c[1]}</button>`).join(''); $('cmp').checked = S.cmp;
   if (!P.length) { $('tb').innerHTML = `<p class="emp">${S.mode === 'area' ? 'この商圏には、価格を登録した店がまだありません。半径を広げるか、「チェーンで見る」を使ってください。' : '価格を登録したチェーンを選ぶと、ここに一覧が出ます。'}</p>`; return; }
@@ -230,8 +244,8 @@ $('fcq').oninput = drawFc; $('fcgo').onclick = () => goFc(S.fc); $('fce').onclic
 $('skip').onclick = () => { S.home = S.name; draw(); if (map) setTimeout(() => { map.resize(); fit(); }, 60); }; $('chg').onclick = () => { S.home = ''; pick = null; draw(); $('fq').focus(); };
 $('favl').onclick = e => { const x = e.target.closest('[data-x]'), g = e.target.closest('[data-g]'); if (x) { S.fav.splice(+x.dataset.x, 1); draw(); } else if (g) { const f = S.fav[+g.dataset.g]; choose({ ...f, c: chainOf(f.n, +cityOf(f.la, f.lo)[0].slice(0, 2)) }, true); } };
 $('rad').innerHTML = [1000, 2000, 3000, 5000, 10000].map(r => `<button type="button" data-r="${r}">${r < 1000 ? r + 'm' : r / 1000 + 'km'}</button>`).join('');
-$('rad').onclick = e => { const b = e.target.closest('button'); if (b) { S.r = +b.dataset.r; all = false; zin = false; fit(); stores(); } };
-$('tab').onclick = e => { const b = e.target.closest('button'); if (b) { S.mode = b.dataset.m; draw(); if (S.mode === 'area' && map) { map.resize(); look(); } } };
+$('rad').onclick = e => { const b = e.target.closest('button'); if (b) { pick = null; S.r = +b.dataset.r; all = false; zin = false; fit(); stores(); } };
+$('tab').onclick = e => { const b = e.target.closest('button'); if (b) { S.mode = b.dataset.m; pick = null; draw(); if (S.mode === 'area' && map) { map.resize(); look(); } } };
 $('stl').onclick = e => { const t = e.target.closest('.star'); if (t) return star(near[+t.dataset.s]); const b = e.target.closest('.sn'); if (b) choose(near[+b.dataset.i], true); };
 $('more').onclick = () => { all = !all; drawArea(); };
 $('cl').onclick = e => { const b = e.target.closest('button'); if (!b) return; const n = b.dataset.c; if (S.ch.includes(n)) S.ch = S.ch.filter(x => x !== n); else if (S.ch.length >= 5) return full($('cn'), n); else S.ch = [...S.ch, n]; draw(); };
