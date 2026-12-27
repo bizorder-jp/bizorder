@@ -9,7 +9,7 @@ const sidx = {};
 // 会社のリンク先がチラシのページそのもの(店を選ばなくてよい)の会社。業務スーパーの月間特売は南関東(埼玉・千葉・東京・神奈川)だけ
 // チラシを出していない会社・地域は、その店の公式ページへ(業務スーパーの茨城・栃木・群馬とサンユー)
 const isInfo = n => /^(業務スーパー|サンユー)/.test(n);
-const isPage = (n, la, lo) => /^(業務スーパー)/.test(n) ? +cityOf(la, lo)[0].slice(0, 2) > 10 : /^(西友|フレッセイ|ヤオハン|Odakyu|ジェーソン)/.test(n);
+const isPage = (n, la, lo) => /^(業務スーパー)/.test(n) ? +cityOf(la, lo)[0].slice(0, 2) > 10 : /^(西友|フレッセイ|ヤオハン|Odakyu|ジェーソン|パレッテ)/.test(n);
 // 店名で決まらない店は、同じ会社のいちばん近い店のチラシへ(会社の店舗一覧へは飛ばさない。12/27 運営指示)。sure=その店自身とみてよい近さ
 const byPos = (T, la, lo, lim) => { let a = null, b = null; for (const s of T[2]) { if (!s[2]) continue; const d = Math.hypot((s[2] / 1e4 - la) * 110950, (s[3] / 1e4 - lo) * 90500); if (!a || d < a[0]) { b = a; a = [d, s]; } else if (!b || d < b[0]) b = [d, s]; } return a && { s: a[1], sure: (a[0] < lim || lim > 1000 && a[0] < 2500 && (!b || b[0] > a[0] * 4)) && (!b || b[0] > Math.max(a[0] * 2, 500)) }; };
 const flyerAt = (n, la, lo) => {

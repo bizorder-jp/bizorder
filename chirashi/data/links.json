@@ -424,5 +424,11 @@
 "^セイブ",
 "https://tokubai.co.jp/%E3%82%BB%E3%82%A4%E3%83%96/185166",
 ""
+],
+[
+"パレッテ",
+"^(@?パレッテ|Palette!)",
+"https://palette.onl/campaign/969/",
+""
 ]
 ]
