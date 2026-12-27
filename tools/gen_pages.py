@@ -203,6 +203,9 @@ h+='<a class="top" href="../">← BizOrder トップへ</a>\n<h1>業界別まと
 open('ind/index.html','w',encoding='utf8').write(h+FOOT);urls.append(('/ind/',LAST))
 # ---- テーマ別ニュース(/fresh/t/・/topic/)。設定は tools/themes_data.py(2026-12-26 運営決定)
 exec(open('tools/gen_themes.py',encoding='utf8').read())
+# ---- かごくらべの広告・部門別・県別ページ(tools/gen_chirashi.py)。失敗してもほかのページは止めない(2026-12-27 ジョン)
+import subprocess,sys
+if os.path.isfile('chirashi/data/offers.json') and subprocess.run([sys.executable,'tools/gen_chirashi.py']).returncode: subprocess.run(['git','checkout','-q','--','chirashi'])
 # ---- sitemap(固定ページ+fw+kw+ind。fwは既存ファイルから自動)
 fw=sorted([f for f in os.listdir('fw') if f.endswith('.html') and f!='index.html'],key=lambda f:int(f[:-5]))
 # フレームワークのページは、載せたニュースの実例がいちばん新しい日を更新日にする(実例は tools/seo_post.py が入れる)
@@ -220,7 +223,7 @@ if os.path.isdir('mba'): rows+=[('/mba/',MBA_LM),('/mba/c/',MBA_LM)]+[(f'/mba/{d
 # /chirashi/(かごくらべ)も、ファイルがあれば入れる。作り直しで消えないように。更新日は価格データの日付(2026-12-27 スミス)
 if os.path.isfile('chirashi/data/offers.json'):
     KG_LM=json.load(open('chirashi/data/offers.json',encoding='utf8'))['updated']
-    rows+=[('/chirashi/',KG_LM)]+[(f'/chirashi/{x}',KG_LM) for x in sorted(os.listdir('chirashi')) if x.endswith('.html') and x!='index.html']
+    rows+=[('/chirashi/',KG_LM)]+[(f'/chirashi/{x}',KG_LM) for x in sorted(os.listdir('chirashi')) if x.endswith('.html') and x!='index.html' and 'content="noindex' not in open('chirashi/'+x,encoding='utf8').read(3000)]
 open('sitemap.xml','w',encoding='utf8').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{BASE}{p}</loc><lastmod>{d}</lastmod></url>\n' for p,d in rows)+'</urlset>\n')
 # ---- アプリ側の語数表記
 s=open('index.html',encoding='utf8').read()
