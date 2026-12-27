@@ -184,11 +184,42 @@ def put(s,mark,block,anchor,after=False):
     if s.count(anchor)<1: print('印なし',mark,anchor[:40]);return s
     if not block: return s
     i=s.index(anchor)+(len(anchor) if after else 0);return s[:i]+block+'\n'+s[i:]
+# ---------- トップの、最初から読める文章(検索エンジンと、画面が組み上がる前の人のため。2026-12-28 クロ) ----------
+# 狙う言葉=「スーパー チラシ」。題名と紹介文を変えるときは、下の2行だけを直す
+TITLE='スーパーのチラシ・今日の特売を比較|関東{n}チェーン かごくらべ'
+DESC='関東{n}チェーンのスーパーのチラシを、公式ページへのリンクでまとめました。{a}などの今日の特売を100g・1個あたりで比べ、近くのどの店が安いかがわかります。郵便番号を入れるだけ。登録なし・無料。'
+def today_box():
+    L=[o for o in OF if o[1]<=T and o[0] not in PT];G=group(L);w,_=wins(G,8);h=f'<h2>今日のスーパーのチラシ {day(T)}</h2>'
+    if len(L)<20: return ''
+    h+=f'<p>{day(T)}に使えるチラシの特売を、{len(by_n(L))}チェーン・{len(L)}件のせています。チェーン名を押すと、特売の一覧が見られます。</p><ul>'
+    for i in by_n(L):
+        x=[o for o in L if o[0]==i];n=CH[i]['name'];u=PAGE.get(n);k='・'.join(list(dict.fromkeys([o[4] for c in 'vmf' for o in [q for q in x if q[3]==c][:2]]+[o[4] for o in x]))[:5])
+        t=f'<a href="{u}">{E(n)}のチラシ</a>' if u else f'{E(n)}のチラシ'
+        h+=f'<li>{t} … 今日の特売{len(x)}件({E(k)}など)</li>'
+    h+='</ul>'
+    if w: h+=f'<h2>今日、ほかのスーパーより安い物</h2><ul>{w}</ul><p><a href="kyou.html">今日の特売品をもっと見る</a></p>'
+    return h
+def head_text(s):
+    n=len(J(R+'data/links.json'));L=[o for o in OF if o[1]<=T and o[0] not in PT]
+    t=E(TITLE.format(n=n));d=E(DESC.format(n=n,a='・'.join(CH[i]['name'] for i in sorted(by_n(L),key=lambda i:next((k for k,m in enumerate(['コモディイイダ','食品館あおば','相鉄ローゼン']) if CH[i]['name']==m),9))[:3])))
+    s=re.sub(r'<title>.*?</title>',lambda m:f'<title>{t}</title>',s,count=1)
+    for a,v in (('property="og:title"',t),('name="description"',d),('property="og:description"',d)): s=re.sub(rf'(<meta {a} content=")[^"]*',lambda m:m[1]+v,s,count=1)
+    return s.replace('<small>関東のスーパーのチラシ比較 by BizOrder</small>','<small>関東のスーパーのチラシ・今日の特売 by BizOrder</small>')
+def old_page(s,n):
+    """チラシの期間が全部すぎたチェーンは、題名と見出しの「今週の特売価格」をやめ、次のチラシ待ちと書く。新しい価格が入れば元の題名で作り直される"""
+    if any(CH[o[0]]['name']==n for o in OF): return s
+    s=re.sub(r'(のチラシ)・今週の特売価格(?:\([^|<"]*?\)\))?(?=[|<"])',r'\1・特売価格',s)
+    return s if 'class="oldn"' in s else s.replace('</h1>','</h1><p class="oldn"><b>のせているチラシの期間は終わりました。</b>次のチラシの価格は、火曜と土曜の更新で入ります。</p>',1)
 AD_LI='<li>広告には「PR」と付けています。広告の有無で、価格の並び順や「割安」の印は変えません</li>'
 def patch():
     s=S0
     s=put(s,'ad1',ad('top1','ad1'),'<h2 id="th2">部門別のセール品</h2>')
-    s=put(s,'ad2',ad('top2','ad2'),'<div class="of-l" id="ofl"></div>\n',True)
+    s=put(s,'ad2',ad('top2','ad2'),'<!--/ofl--></div>\n',True)
+    s=put(s,'today','<!--today--><style>.tdy ul{padding-left:1.3em}.tdy li{margin:6px 0}</style><section class="faq tdy">'+today_box()+'</section><!--/today-->' if today_box() else '','<!--seo-->')
+    s=head_text(s)
+    of=''.join(f'<a href="{E(u)}" target="_blank" rel="noopener"><b>{E(n)}</b><span>公式ページへ</span></a>' for n,_,u,_ in J(R+'data/links.json'))
+    s=re.sub(r'(<div class="of-l" id="ofl">).*?</div>\n',lambda m:m[1]+'<!--ofl-->'+of+'<!--/ofl--></div>\n',s,count=1,flags=re.S)
+    s=re.sub(r'<span id="prn">[^<]*</span>',f'<span id="prn">{len(CH)}</span>',s)
     s=put(s,'seo','<!--seo-->'+nav()+'<!--/seo-->','<!--pages-->')
     if not ADS_ON: s=s.replace(ADN_T,'').replace(AD_LI,'')
     elif ADN not in s: s=s.replace('<a class="jump" href="#official">',ADN+'<a class="jump" href="#official">',1)
@@ -204,6 +235,7 @@ def patch():
         if ADS_ON: s=s[:i]+ad('top1','ad1')+'\n'+s[i:]
         s=s.replace('</h1>','</h1>'+ADN,1)
         if 'googletagmanager' not in s: s=s.replace('</head>',GA+'</head>',1)
+        for n in [n for n,u in PAGE.items() if u==f]: s=old_page(s,n)
         if s!=a: open(R+f,'w',encoding='utf8').write(s)
 dept();today();osechi();pref();patch()
 print('かごくらべ',T,len(OF),'件')

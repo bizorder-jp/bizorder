@@ -194,7 +194,7 @@ for k,n in IND:
     if b.get('is'): h+='<h2>最近の論点</h2><ul class="box">'+''.join(f'<li>{E(x)}</li>' for x in b['is'])+'</ul>\n'
     h+='<h2>今週の記事</h2>'+''.join(art_n(a,sk) for a in arts[:5])+'\n'+ad_box(k)+''.join(art_n(a,sk) for a in arts[5:])+'\n'+(FRL if k in FRESH else '')
     if b.get('t'): h+='<h2>業界の用語</h2><ul class="box">'+''.join(f'<li><b>{E(x[0])}</b>:{E(x[1])}</li>' for x in b['t'])+'</ul>\n'
-    if k in FRESH: h+='<h2>テーマ別に読む</h2><div class="rel">'+th_l('fresh/t')+'<a href="/shoken/">商圏分析(無料の地図)</a></div>\n'
+    if k in FRESH: h+='<h2>テーマ別に読む</h2><div class="rel">'+th_l('fresh/t')+'<a href="/shoken/">商圏分析(無料の地図)</a><a href="/chirashi/">スーパーのチラシ・今日の特売</a></div>\n'
     h+='<h2>話題別に読む</h2><div class="rel">'+th_l('topic')+'</div>\n<h2>ほかの業界</h2><div class="rel">'+''.join(f'<a href="{x}.html">{E(y)}</a>' for x,y in IND if x!=k)+'</div>\n'
     h+=f'<p class="small">記事ごとに、ビジネスフレームワークへの当てはめまで読めるのは、<a href="../">BizOrderのアプリ</a>です。</p>\n'+FOOT
     open(f'ind/{k}.html','w',encoding='utf8').write(h);urls.append((p,LAST))
