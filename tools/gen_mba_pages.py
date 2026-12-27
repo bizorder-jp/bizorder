@@ -224,7 +224,7 @@ for old in (OUT/'c').glob('*.html'):
     if old.stem != 'index' and old.stem not in {m[0] for m in made}: old.unlink()
 ANGLE_LINKS = ''.join(f'<li><a href="/{DIR}/c/{m[0]}.html">{e(m[1])}</a></li>' for m in made)
 
-# ---- 倍率の一覧(1枚だけ。大学の公表値で確かめた学校だけ。2026-12-28 クロ・運営決定) ----
+# ---- 倍率の一覧(1枚だけ。大学のサイトか、受験情報サイト2つ以上で確かめた学校だけ。2026-12-28 クロ・運営決定) ----
 # (slug, コース, 入学, 志願者, 合格者, 出典名, 出典URL, 大学のページで直接確かめたか)
 BAI = [
  ('kyoto','一般選抜(筆記あり)','2026年4月',152,19,'京都大学 経営管理大学院','https://www.gsm.kyoto-u.ac.jp/',0),
@@ -238,7 +238,7 @@ BAI = [
  ('hub','経営分析プログラム(全日制)','2026年4月',96,43,'一橋大学 合格実績','https://www.sba.hub.hit-u.ac.jp/admission/results/',1),
  ('chuo','戦略経営研究科(4月入学)','2026年4月',141,69,'中央大学 過年度入試データ','https://www.chuo-u.ac.jp/academics/pro_graduateschool/business/mba_admission/',1),
  ('chuo','戦略経営研究科(9月入学)','2026年9月',40,21,'中央大学 過年度入試データ','https://www.chuo-u.ac.jp/academics/pro_graduateschool/business/mba_admission/',1),
- ('kwansei','企業経営戦略コース(春1次・春2次・秋の合計)','2026年度',112,84,'関西学院大学 入試情報','https://iba.kwansei.ac.jp/admission/',1),
+ ('kwansei','企業経営戦略コース(春1次・春2次・秋の合計)','2026年4月・9月',112,84,'関西学院大学 入試情報','https://iba.kwansei.ac.jp/admission/',1),
 ]
 BY = {s['slug']: s for s in S}
 BAI.sort(key=lambda r: -r[3]/r[4])
@@ -246,7 +246,7 @@ b_h1 = '国内MBAの倍率一覧'
 b_url = f'{BASE}c/bairitsu.html'
 b_n = len({r[0] for r in BAI})
 b_title = ttl(f'国内MBAの倍率一覧【2026年度入学】志願者数・合格者数')
-b_desc = f'国内MBA{b_n}校{len(BAI)}コースの倍率を、大学が公表した志願者数と合格者数から計算して高い順に並べました(2026年度入学)。いちばん高いのは京都大学の一般選抜で8.0倍、一橋の夜間は6.1倍、早稲田の夜間主は3.8倍です。'
+b_desc = f'国内MBA{b_n}校{len(BAI)}コースの倍率を、志願者数と合格者数から計算して高い順に並べました(2026年度入学)。いちばん高いのは京都大学の一般選抜で8.0倍、一橋の夜間は6.1倍、早稲田の夜間主は3.8倍です。'
 b_row = lambda r: (f'<tr><td><a href="/{DIR}/s/{r[0]}.html"><b>{e(BY[r[0]]["n"])}</b></a><br><small>{e(r[1])}</small></td><td data-l="倍率"><b>{r[3]/r[4]:.1f}倍</b></td><td data-l="志願者">{r[3]}人</td><td data-l="合格者">{r[4]}人</td>'
                    f'<td data-l="入学">{r[2]}</td><td data-l="出典"><a href="{r[6]}" target="_blank" rel="noopener">{e(r[5])}</a>{"" if r[7] else "※"}</td></tr>')
 b_rest = [s for s in S if s['t'] == 'MBA' and s['slug'] not in {r[0] for r in BAI}]
@@ -257,8 +257,8 @@ b_body = (f'<main class="wrap"><nav class="crumb"><a href="https://bizorder.jp/"
   f'<div id="dBody" style="padding:14px 0 30px"><h1 style="font-size:clamp(24px,3.6vw,34px)">{b_h1}【2026年度入学】</h1>'
   f'<p class="lead">志願者数と合格者数がわかる{b_n}校{len(BAI)}コースを、倍率の高い順に並べました。倍率は、どれも「志願者数÷合格者数」で計算しています({UPD}時点)。</p>'
   f'<section class="box"><h2 class="bh">倍率の一覧(高い順)</h2><div style="overflow-x:auto"><table class="cost bai"><thead><tr><th>学校・コース</th><th>倍率</th><th>志願者</th><th>合格者</th><th>入学</th><th>出典</th></tr></thead><tbody>' + ''.join(map(b_row, BAI)) + '</tbody></table></div>'
-  '<p class="src" style="margin:10px 0 0">※の学校は、大学の公表値を複数の受験情報サイトで確かめました(リンク先は大学のサイト)。関西学院は、大学の表にある3回分の入試を合計しました。学校ごとの選考方法が違うため、倍率の順は難しさの順ではありません。</p></section>'
-  f'<section class="box"><h2 class="bh">ここに載せていない学校</h2><p>次の{len(b_rest)}校は、2026年度入学の志願者数と合格者数を、大学の公表値で確かめられていません。推定の数字は載せていません。</p><ul class="links">' + ''.join(f'<li><a href="/{DIR}/s/{s["slug"]}.html">{e(s["n"])}</a></li>' for s in b_rest) + '</ul></section>'
+  '<p class="src" style="margin:10px 0 0">※の学校は、大学のサイトで数字を確かめられず、受験情報サイト2つ以上で一致した数字です(リンク先は大学のサイト)。関西学院は、大学の表にある3回分の入試を合計しました。学校ごとの選考方法が違うため、倍率の順は難しさの順ではありません。</p></section>'
+  f'<section class="box"><h2 class="bh">ここに載せていない学校</h2><p>次の{len(b_rest)}校は、2026年度入学の志願者数と合格者数を確かめられていません。推定の数字は載せていません。</p><ul class="links">' + ''.join(f'<li><a href="/{DIR}/s/{s["slug"]}.html">{e(s["n"])}</a></li>' for s in b_rest) + '</ul></section>'
   '<section class="box"><h2 class="bh">倍率の見方</h2>' + ''.join(f'<h3 style="margin-top:12px">{e(q)}</h3><p>{e(a)}</p>' for q, a in FAQ_B) + '</section>'
   f'<section class="box"><h2 class="bh">ほかの条件で探す</h2><ul class="links"><li><a href="/{DIR}/">社会人MBA比較のトップ</a></li><li><a href="/{DIR}/c/cheap.html">学費が安い</a></li><li><a href="/{DIR}/c/yakan.html">夜間で通える</a></li><li><a href="/{DIR}/c/donichi.html">土日で通える</a></li><li><a href="/{DIR}/c/">条件の一覧</a></li></ul></section></div></main>')
 (OUT/'c'/'bairitsu.html').write_text(page(b_title, b_desc, b_url, [(BRAND,'https://bizorder.jp/'),(SITE,BASE),('条件から探す',BASE+'c/'),(b_h1,b_url)], b_body), encoding='utf-8')
