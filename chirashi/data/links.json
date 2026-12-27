@@ -32,7 +32,7 @@
 [
 "マルエツ",
 "^マルエツ",
-"https://www.maruetsu.co.jp/stores/",
+"https://www.maruetsu.co.jp/?select=&s=&post_type=tenpotop",
 ""
 ],
 [
@@ -122,7 +122,7 @@
 [
 "東急ストア",
 "^東急ストア",
-"https://www.tokyu-store.co.jp/shop/",
+"https://www.tokyu-store.co.jp/shop/result.html",
 ""
 ],
 [
@@ -206,7 +206,7 @@
 [
 "スーパーアルプス",
 "^(スーパーアルプス|ALPS)",
-"https://superalps.info/",
+"https://tokubai.co.jp/%E3%82%B9%E3%83%BC%E3%83%91%E3%83%BC%E3%82%A2%E3%83%AB%E3%83%97%E3%82%B9",
 ""
 ],
 [
@@ -230,7 +230,7 @@
 [
 "ロヂャース",
 "^ロ[ヂジ]ャース",
-"https://www.rogers.co.jp/",
+"https://www.rogers.co.jp/#flyers",
 ""
 ],
 [
@@ -296,7 +296,7 @@
 [
 "あまいけ",
 "^(スーパー)?あまいけ",
-"http://www.s-amaike.com/",
+"http://www.s-amaike.com/shopguide/",
 ""
 ],
 [
@@ -314,7 +314,7 @@
 [
 "ビッグヨーサン",
 "^ビッグヨーサン",
-"https://www.bigyosun.com/",
+"https://www.bigyosun.com/shop",
 ""
 ],
 [
