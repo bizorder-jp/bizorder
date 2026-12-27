@@ -37,7 +37,7 @@ def head(title, desc, url, extra=''):
     return (f'<!DOCTYPE html>\n<html lang="ja">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
             f'<title>{e(title)}</title>\n<meta name="description" content="{e(desc)}">\n<link rel="canonical" href="{url}">\n'
             f'<meta property="og:type" content="website"><meta property="og:site_name" content="{e(SITE)}({BRAND})"><meta property="og:title" content="{e(title)}">'
-            f'<meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta name="twitter:card" content="summary">\n'
+            f'<meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="https://bizorder.jp/icons/icon-512.png"><meta name="twitter:card" content="summary">\n'
             f'<link rel="icon" href="/favicon.ico">\n{extra}{GA_JS}\n')
 def cut(s, n): s = re.sub(r'\s+', ' ', s); return s if len(s) <= n else s[:n-1]+'…'
 
@@ -65,12 +65,12 @@ assert len(S) == len(SLUG), (len(S), len(SLUG))
 for s, sl in zip(S, SLUG): s['slug'] = sl
 
 OUT.mkdir(exist_ok=True); (OUT/'s').mkdir(exist_ok=True); (OUT/'area').mkdir(exist_ok=True)
-(OUT/'style.css').write_text(css + '\n.pg h3{font-size:16px;border:0;padding:0;margin:0}.crumb{font-size:13px;color:var(--mute);padding:10px 0 0}.crumb a{color:var(--acc)}.lead{color:var(--mute);margin:6px 0 0}.links{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}.links a{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:6px 12px;text-decoration:none;color:var(--ink);font-size:14px}.links a:hover{border-color:var(--acc);color:var(--acc)}.sl{display:grid;gap:10px}.sl a{color:var(--ink)}\n', encoding='utf-8')
+(OUT/'style.css').write_text(css + '\n#dBody h2.bh{font-size:18px;margin-bottom:8px;border-left:3px solid var(--gold);padding-left:10px}.pg h3{font-size:16px;border:0;padding:0;margin:0}.crumb{font-size:13px;color:var(--mute);padding:10px 0 0}.crumb a{color:var(--acc)}.lead{color:var(--mute);margin:6px 0 0}.links{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}.links a{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:6px 12px;text-decoration:none;color:var(--ink);font-size:14px}.links a:hover{border-color:var(--acc);color:var(--acc)}.sl{display:grid;gap:10px}.sl a{color:var(--ink)}\n', encoding='utf-8')
 (OUT/'fac.js').write_text((SRC/'fac.js').read_text(encoding='utf-8'), encoding='utf-8')
 
 def topbar():
     return f'<div class="top"><div class="wrap"><b><a href="/{DIR}/" style="color:inherit">{e(SITE)}</a><em>by {BRAND}</em></b><a href="/{DIR}/#list">比較表</a><a href="/{DIR}/#fac">講師</a><a href="/{DIR}/#prep">予備校</a><a href="https://bizorder.jp/">{BRAND} ›</a></div></div>'
-FUJI_AD = '<section class="box"><h3>ビジネス誌を定期購読で読む<span class="pr">PR</span></h3><p class="src" style="margin:0 0 6px">各校とは関係のない広告です(Fujisan.co.jp)。</p><ul class="links"><li><a href="https://px.a8.net/svt/ejp?a8mat=4BIV7W+5B45YQ+13X8+5ZU2A" rel="nofollow sponsored noopener" target="_blank">週刊ダイヤモンド</a><img border="0" width="1" height="1" src="https://www10.a8.net/0.gif?a8mat=4BIV7W+5B45YQ+13X8+5ZU2A" alt="" style="position:absolute"></li><li><a href="https://px.a8.net/svt/ejp?a8mat=4BIV7W+5B45YQ+13X8+609HU" rel="nofollow sponsored noopener" target="_blank">PRESIDENT(プレジデント)</a><img border="0" width="1" height="1" src="https://www14.a8.net/0.gif?a8mat=4BIV7W+5B45YQ+13X8+609HU" alt="" style="position:absolute"></li></ul></section>'
+FUJI_AD = '<section class="box"><h2 class="bh">ビジネス誌を定期購読で読む<span class="pr">PR</span></h2><p class="src" style="margin:0 0 6px">各校とは関係のない広告です(Fujisan.co.jp)。</p><ul class="links"><li><a href="https://px.a8.net/svt/ejp?a8mat=4BIV7W+5B45YQ+13X8+5ZU2A" rel="nofollow sponsored noopener" target="_blank">週刊ダイヤモンド</a><img border="0" width="1" height="1" src="https://www10.a8.net/0.gif?a8mat=4BIV7W+5B45YQ+13X8+5ZU2A" alt="" style="position:absolute"></li><li><a href="https://px.a8.net/svt/ejp?a8mat=4BIV7W+5B45YQ+13X8+609HU" rel="nofollow sponsored noopener" target="_blank">PRESIDENT(プレジデント)</a><img border="0" width="1" height="1" src="https://www14.a8.net/0.gif?a8mat=4BIV7W+5B45YQ+13X8+609HU" alt="" style="position:absolute"></li></ul></section>'
 
 
 def page(title, desc, url, crumb, body):
@@ -92,7 +92,7 @@ for i, s in enumerate(S):
     areas = ''.join(f'<li><a href="/{DIR}/area/{AREA[a]}.html">{e(AREA_T[a])}スクール</a></li>' for a in s['ar'] if a in AREA)
     body = (f'<main class="wrap"><nav class="crumb"><a href="https://bizorder.jp/">{BRAND}</a> › <a href="/{DIR}/">{e(SITE)}</a> › {e(s["n"])}</nav>'
             f'<div id="dBody" style="padding:14px 0 30px">{d}{lead}'
-            f'<section class="box"><h3>ほかのスクールと比べる</h3><ul class="links"><li><a href="/{DIR}/#list">31件(MBA22校+単科・短期講座)の比較表を見る</a></li>{areas}</ul>'
+            f'<section class="box"><h2 class="bh">ほかのスクールと比べる</h2><ul class="links"><li><a href="/{DIR}/#list">31件(MBA22校+単科・短期講座)の比較表を見る</a></li>{areas}</ul>'
             f'<h3 style="margin-top:14px">近くのスクール</h3><ul class="links">' + ''.join(f'<li><a href="/{DIR}/s/{t["slug"]}.html">{e(t["n"])}</a></li>' for t in same) + '</ul>'
             f'<p class="src" style="margin:10px 0 0">経営の言葉がわからないときは <a href="https://bizorder.jp/yougo/">BizOrder用語図解</a>(500語を図で解説)へ。</p></section>' + FUJI_AD + '</div></main>')
     url = f'{BASE}s/{s["slug"]}.html'
@@ -113,9 +113,9 @@ for a, sl in AREA.items():
     body = (f'<main class="wrap"><nav class="crumb"><a href="https://bizorder.jp/">{BRAND}</a> › <a href="/{DIR}/">{e(SITE)}</a> › {e(a)}</nav>'
             f'<div id="dBody" style="padding:14px 0 30px"><h1 style="font-size:clamp(24px,3.6vw,34px)">{e(AREA_T[a])}社会人MBA・ビジネススクール</h1>'
             f'<p class="lead">{len(L)}件({UPD}時点。サテライト校を含む)。学費は各校の公表値です。出願前に必ず公式の募集要項を確認してください。</p>'
-            + (f'<section class="box"><h3>MBA(学位が取れる大学院)</h3><ul class="sl">' + ''.join(li(s) for s in mba) + '</ul></section>' if mba else '')
-            + (f'<section class="box"><h3>単科・短期講座</h3><ul class="sl">' + ''.join(li(s) for s in tk) + '</ul></section>' if tk else '')
-            + f'<section class="box"><h3>ほかの地域</h3><ul class="links">' + ''.join(f'<li><a href="/{DIR}/area/{v}.html">{e(k)}</a></li>' for k, v in AREA.items() if k != a and any(k in s['ar'] for s in S)) + f'<li><a href="/{DIR}/#list">比較表で絞り込む</a></li></ul></section></div></main>')
+            + (f'<section class="box"><h2 class="bh">MBA(学位が取れる大学院)</h2><ul class="sl">' + ''.join(li(s) for s in mba) + '</ul></section>' if mba else '')
+            + (f'<section class="box"><h2 class="bh">単科・短期講座</h2><ul class="sl">' + ''.join(li(s) for s in tk) + '</ul></section>' if tk else '')
+            + f'<section class="box"><h2 class="bh">ほかの地域</h2><ul class="links">' + ''.join(f'<li><a href="/{DIR}/area/{v}.html">{e(k)}</a></li>' for k, v in AREA.items() if k != a and any(k in s['ar'] for s in S)) + f'<li><a href="/{DIR}/#list">比較表で絞り込む</a></li></ul></section></div></main>')
     (OUT/'area'/f'{sl}.html').write_text(page(title, desc, url, [(BRAND,'https://bizorder.jp/'),(SITE,BASE),(a,url)], body), encoding='utf-8')
 
 # ---- 切り口ページ(/mba/c/。検索されやすい条件ごとの一覧。2026-12-20 クロ) ----
@@ -183,11 +183,16 @@ def row(s):
     return (f'<tr><td data-l="学校・講座"><a href="/{DIR}/s/{s["slug"]}.html"><b>{e(s["n"])}</b></a><br><small>{e(s["t"])}{"・給付金対象" if s["ky"] else ""}</small></td>'
             f'<td data-l="学費">{e(s["costT"] or "-")}</td><td data-l="受け方">{e("・".join(s["fmt"]))}</td><td data-l="場所">{e(s["loc"] or "-")}</td></tr>')
 made = []
+# 学校ページと中身が重なる条件ページは noindex+sitemapから外す(ページ・リンクは残す)。NOINDEX_DUPは12/25時点の顔ぶれで決めた固定の一覧=顔ぶれが変わったら外す
+NOINDEX_MAX = 4
+NOINDEX_DUP = {'kanto-yakan','under200'}
+noindex = set()
 for sl, h1, lead, cond, by_cost, tips in ANG:
     L = [s for s in S if cond(s)]
     if len(L) < 3: continue
     if by_cost: L = sorted(L, key=lambda s: (s['cost'] is None, s['cost'] if s['cost'] is not None else 0))
     made.append((sl, h1, len(L)))
+    if len(L) <= NOINDEX_MAX or sl in NOINDEX_DUP: noindex.add(sl)
 for sl, h1, lead, cond, by_cost, tips in ANG:
     if sl not in {m[0] for m in made}: continue
     L = [s for s in S if cond(s)]
@@ -203,11 +208,11 @@ for sl, h1, lead, cond, by_cost, tips in ANG:
     body = (f'<main class="wrap"><nav class="crumb"><a href="https://bizorder.jp/">{BRAND}</a> › <a href="/{DIR}/">{e(SITE)}</a> › <a href="/{DIR}/c/">条件から探す</a> › {e(h1)}</nav>'
             f'<div id="dBody" style="padding:14px 0 30px"><h1 style="font-size:clamp(24px,3.6vw,34px)">{e(h1)}{len(L)}選</h1>'
             f'<p class="lead">{e(lead)}{e(summ)}({UPD}時点。学費は各校の公表値)</p>'
-            f'<section class="box"><h3>一覧(学費の安い順)</h3><ul class="sl">' + ''.join(li(s) for s in L) + '</ul></section>'
-            f'<section class="box"><h3>選び方のポイント</h3><ul class="ft">' + ''.join(f'<li>{e(t)}</li>' for t in tips) + '<li>出願の前に、必ず各校の募集要項で最新の情報を確かめてください。</li></ul></section>'
-            f'<section class="box"><h3>ほかの条件で探す</h3><ul class="links"><li><a href="/{DIR}/#list">31件(MBA22校+単科・短期講座)の比較表(絞り込み)</a></li>' + ''.join(f'<li><a href="/{DIR}/c/{m[0]}.html">{e(m[1])}</a></li>' for m in near) + f'<li><a href="/{DIR}/c/">条件の一覧</a></li></ul></section></div></main>')
+            f'<section class="box"><h2 class="bh">一覧(学費の安い順)</h2><ul class="sl">' + ''.join(li(s) for s in L) + '</ul></section>'
+            f'<section class="box"><h2 class="bh">選び方のポイント</h2><ul class="ft">' + ''.join(f'<li>{e(t)}</li>' for t in tips) + '<li>出願の前に、必ず各校の募集要項で最新の情報を確かめてください。</li></ul></section>'
+            f'<section class="box"><h2 class="bh">ほかの条件で探す</h2><ul class="links"><li><a href="/{DIR}/#list">31件(MBA22校+単科・短期講座)の比較表(絞り込み)</a></li>' + ''.join(f'<li><a href="/{DIR}/c/{m[0]}.html">{e(m[1])}</a></li>' for m in near) + f'<li><a href="/{DIR}/c/">条件の一覧</a></li></ul></section></div></main>')
     il = jld({"@context":"https://schema.org","@type":"ItemList","name":h1,"itemListElement":[{"@type":"ListItem","position":i+1,"name":s['n'],"url":f"{BASE}s/{s['slug']}.html"} for i,s in enumerate(L)]})
-    (OUT/'c'/f'{sl}.html').write_text(page(title, desc, url, [(BRAND,'https://bizorder.jp/'),(SITE,BASE),('条件から探す',BASE+'c/'),(h1,url)], body).replace('</head>', il+'\n</head>',1), encoding='utf-8')
+    (OUT/'c'/f'{sl}.html').write_text(page(title, desc, url, [(BRAND,'https://bizorder.jp/'),(SITE,BASE),('条件から探す',BASE+'c/'),(h1,url)], body).replace('</head>', il+('\n<meta name="robots" content="noindex,follow">' if sl in noindex else '')+'\n</head>',1), encoding='utf-8')
 url = f'{BASE}c/'
 body = (f'<main class="wrap"><nav class="crumb"><a href="https://bizorder.jp/">{BRAND}</a> › <a href="/{DIR}/">{e(SITE)}</a> › 条件から探す</nav>'
         f'<div id="dBody" style="padding:14px 0 30px"><h1 style="font-size:clamp(24px,3.6vw,34px)">条件から探す社会人MBA・ビジネススクール</h1>'
@@ -223,21 +228,26 @@ ANGLE_LINKS = ''.join(f'<li><a href="/{DIR}/c/{m[0]}.html">{e(m[1])}</a></li>' f
 h = src
 h = re.sub(r'<meta name="claude:search"[^>]*>\n?', '', h)
 h = re.sub(r"addEventListener\('claude:export'.*?\n", '', h)
-top_title = ttl('国内MBA・ビジネススクールの学費・入試・講師')
-m = re.search(r'<meta name="description" content="([^"]*)">', h); top_desc = html.unescape(m.group(1))
+NM = sum(s['t'] == 'MBA' for s in S)
+top_title = f'国内MBA{NM}校の比較|学費・給付金・夜間/土日・入試日程 {SITE}({BRAND})'
+m = re.search(r'<meta name="description" content="([^"]*)">', h); old_desc = html.unescape(m.group(1)); top_desc = f'社会人が通える国内MBA{NM}校と単科・短期講座{len(S)-NM}件を、学費・給付金・夜間/土日/オンライン・場所・入試日程・講師など14項目で比較。学費の安い順の一覧表と、条件・地域別の検索つき。登録なし・無料。'
+h = h.replace(m.group(0), f'<meta name="description" content="{e(top_desc)}">', 1)
 h = h.replace('<title>社会人のビジネススクール比較</title>', head(top_title, top_desc, BASE, '').split('initial-scale=1">\n',1)[1].split('<link rel="icon"')[0].replace(f'<meta name="description" content="{e(top_desc)}">\n',''), 1)
 h = h.replace('</head>', jld({"@context":"https://schema.org","@type":"ItemList","name":SITE,"itemListElement":[{"@type":"ListItem","position":i+1,"name":s['n'],"url":f"{BASE}s/{s['slug']}.html"} for i,s in enumerate(S)]})
-              + '\n' + jld(crumbs([(BRAND,'https://bizorder.jp/'),(SITE,BASE)])) + '\n' + GA_JS + '\n</head>', 1)
+              + '\n' + jld({"@context":"https://schema.org","@type":"WebSite","name":SITE,"alternateName":f'{SITE} by {BRAND}',"url":BASE,"inLanguage":"ja"}) + '\n' + jld(crumbs([(BRAND,'https://bizorder.jp/'),(SITE,BASE)])) + '\n' + GA_JS + '\n</head>', 1)
 h = h.replace('<small>BIZORDER</small><b>ビジネススクール比較</b>', f'<small>BIZORDER</small><b>{e(SITE)}</b>', 1)
 h = h.replace('<b>ビジネススクール比較<em>by BizOrder</em></b>', f'<b>{e(SITE)}<em>by {BRAND}</em></b>', 1)
+# 学費の安い順の表。最初から読める文章として入れる(上の比較表は画面で組み立てるため。2026-12-28 クロ)
+TBL = (f'<h3 style="margin:14px 0 8px;font-size:17px">国内MBA{NM}校の学費一覧(安い順)</h3><p class="note">{UPD}時点。学費は各校の公表値です。</p><div style="overflow-x:auto"><table class="cost"><thead><tr><th>学校</th><th>学費</th><th>受け方</th><th>場所</th></tr></thead><tbody>'
+       + ''.join(row(s) for s in sorted((s for s in S if s['t'] == 'MBA'), key=lambda s: (s['cost'] is None, s['cost'] or 0))) + '</tbody></table></div>')
 # 検索エンジン向け:学校別・地域別ページへの普通のリンク(JSなしでも読める)
 idx = ('<section class="wrap" id="schools" style="padding:10px 16px 30px"><h2 style="font-size:clamp(22px,3.2vw,30px)">学校別・地域別のページ</h2>'
-       '<p class="note">各校の学費・入試・コース・講師を1ページにまとめています。</p><h3 style="margin:14px 0 8px;font-size:17px">条件から探す</h3><ul class="links">' + ANGLE_LINKS + f'<li><a href="/{DIR}/c/">条件の一覧</a></li></ul>' + '<h3 style="margin:14px 0 8px;font-size:17px">地域から探す</h3><ul class="links">'
+       '<p class="note">各校の学費・入試・コース・講師を1ページにまとめています。</p>' + TBL + '<h3 style="margin:14px 0 8px;font-size:17px">条件から探す</h3><ul class="links">' + ANGLE_LINKS + f'<li><a href="/{DIR}/c/">条件の一覧</a></li></ul>' + '<h3 style="margin:14px 0 8px;font-size:17px">地域から探す</h3><ul class="links">'
        + ''.join(f'<li><a href="/{DIR}/area/{v}.html">{e(k)}</a></li>' for k, v in AREA.items() if any(k in s['ar'] for s in S))
        + '</ul><h3 style="margin:14px 0 8px;font-size:17px">MBA(大学院)</h3><ul class="links">' + ''.join(f'<li><a href="/{DIR}/s/{s["slug"]}.html">{e(s["n"])}</a></li>' for s in S if s['t']=='MBA')
        + '</ul><h3 style="margin:14px 0 8px;font-size:17px">単科・短期講座</h3><ul class="links">' + ''.join(f'<li><a href="/{DIR}/s/{s["slug"]}.html">{e(s["n"])}</a></li>' for s in S if s['t']!='MBA')
        + f'</ul><p class="src" style="margin-top:10px">最終更新:{UPD}</p></section>\n')
-h = h.replace('<style>\n#prep{', idx + '<style>\n.links{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}.links a{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:6px 12px;text-decoration:none;color:var(--ink);font-size:14px}.links a:hover{border-color:var(--acc);color:var(--acc)}\n#prep{', 1)
+h = h.replace('<style>\n#prep{', idx + '<style>\n.cost{width:100%;border-collapse:collapse;font-size:14px;background:var(--panel)}.cost a{color:var(--ink)}.cost th,.cost td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}@media(max-width:600px){.cost thead{display:none}.cost tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}.cost td{display:block;border:0;padding:2px 10px}.cost td:not(:first-child)::before{content:attr(data-l)":";color:var(--mute)}}\n.links{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}.links a{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:6px 12px;text-decoration:none;color:var(--ink);font-size:14px}.links a:hover{border-color:var(--acc);color:var(--acc)}\n#prep{', 1)
 # 「詳しく」は学校別ページへ移る(12/21 運営決定①)。詳細画面(#s-N)は学校ページ作りにだけ使う
 SL_JS = json.dumps([s['slug'] for s in S])
 old_a = '<a class="sn" href="#s-${S.indexOf(s)}">'
@@ -263,7 +273,7 @@ assert 'id="schools"' in h and 'claude:' not in h
 # ---- sitemap ----
 sm = (ROOT/'sitemap.xml').read_text(encoding='utf-8')
 sm = re.sub(rf'<url><loc>https://bizorder\.jp/{DIR}/[^<]*</loc><lastmod>[^<]*</lastmod></url>\n', '', sm)
-urls = [BASE, BASE+'c/'] + [f'{BASE}c/{m[0]}.html' for m in made] + [f'{BASE}area/{v}.html' for k, v in AREA.items() if any(k in s['ar'] for s in S)] + [f'{BASE}s/{s["slug"]}.html' for s in S]
+urls = [BASE, BASE+'c/'] + [f'{BASE}c/{m[0]}.html' for m in made if m[0] not in noindex] + [f'{BASE}area/{v}.html' for k, v in AREA.items() if any(k in s['ar'] for s in S)] + [f'{BASE}s/{s["slug"]}.html' for s in S]
 sm = sm.replace('</urlset>', ''.join(f'<url><loc>{u}</loc><lastmod>{TODAY}</lastmod></url>\n' for u in urls) + '</urlset>')
 (ROOT/'sitemap.xml').write_text(sm, encoding='utf-8')
-print('ok', len(S), 'schools', len(urls), 'urls')
+print('ok', len(S), 'schools', len(urls), 'urls', 'noindex', sorted(noindex))
