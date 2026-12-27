@@ -213,7 +213,7 @@ FWN={x['n']:i for i,x in enumerate(L['fw'])};FWLM={}
 for a in A:
     i=FWN.get(note(a).get('f'))
     if i is not None and note(a).get('a'): FWLM[i]=max(FWLM.get(i,'2026-12-26'),a[5])
-rows=[('/',LAST),('/fresh/',LAST),('/kotoba/',LAST),('/yougo/',LAST),('/shoken/','2026-12-26'),*[(f'/shoken/{x}','2026-12-26') for x in sorted(os.listdir('shoken')) if x.endswith('.html') and x!='index.html'],*TH_ROWS,('/kyoyo/','2026-12-26'),('/about.html','2026-12-06'),('/fw/','2026-12-09')]+[(f'/fw/{f}',FWLM.get(int(f[:-5]),'2026-12-26')) for f in fw]+urls
+rows=[('/',LAST),('/fresh/',LAST),('/kotoba/',LAST),('/yougo/',LAST),('/shoken/','2026-12-26'),*[(f'/shoken/{x}','2026-12-26') for x in sorted(os.listdir('shoken')) if x.endswith('.html') and x!='index.html'],*TH_ROWS,('/kyoyo/','2026-12-26'),('/about.html','2026-12-06'),('/fw/','2026-12-28')]+[(f'/fw/{f}',FWLM.get(int(f[:-5]),'2026-12-26')) for f in fw]+urls
 # /yougo/t/(1語1ページ。tools/gen_yougo_pages.py が作る)も、ファイルがあれば入れる。作り直しで翌朝に消えないように(2026-12-18 カルロス点検の必須)
 YG_LM='2026-12-19'  # tools/gen_yougo_pages.py の YG_LM と同じ日付
 if os.path.isdir('yougo/t'): rows+=[(f'/yougo/t/{n}.html',YG_LM) for n in sorted(int(f[:-5]) for f in os.listdir('yougo/t') if re.fullmatch(r'\d+\.html',f))]
