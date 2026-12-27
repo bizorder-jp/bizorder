@@ -130,7 +130,7 @@ function drawArea() {
   $('ah').textContent = `${S.name}から${S.r < 1000 ? S.r + 'm' : S.r / 1000 + 'km'}に、チェーンのスーパー${n0(near.length)}店`;
   $('stl').innerHTML = (all ? near : near.slice(0, 7)).map(q => `<li><i class="dot${q.c ? ' on' : ''}"></i><button type="button" class="sn" data-i="${near.indexOf(q)}"><b>${E(q.n)}</b><span>${q.d < 1000 ? n0(Math.round(q.d / 10) * 10) + 'm' : (q.d / 1000).toFixed(1) + 'km'}・チラシを見る</span></button>${sbtn(q)}${q.c ? `<em>${n0(D.offers.filter(o => o[0] === q.c.id && on(o)).length)}品</em>` : `${q.f ? flink(q) : '<em class="no">未登録</em>'}`}</li>`).join('') || '<li><span></span><span>この円の中に、登録された食品スーパーはありません。半径を広げてみてください。</span></li>';
   $('more').hidden = near.length <= 7; $('more').textContent = all ? '7店だけにする' : `残りの${n0(near.length - 7)}店も見る`;
-  const c = cityOf(S.lat, S.lon); $('go').innerHTML = `<a href="https://bizorder.jp/shoken/?p=${S.lat},${S.lon}&r=${Math.min(S.r, 5000)}&n=${encodeURIComponent(S.name)}" target="_blank" rel="noopener">この商圏の人口と日販を見る(商圏日販マップ)</a><a href="https://tokubai.co.jp/prefectures/${+c[0].slice(0, 2)}/cities/${encodeURIComponent(c[1])}/supermarket/leaflet" target="_blank" rel="noopener">未登録の店のチラシを見る(トクバイ・${E(c[1])}付近)</a>`;
+  const c = cityOf(S.lat, S.lon); $('go').innerHTML = `<a href="https://tokubai.co.jp/prefectures/${+c[0].slice(0, 2)}/cities/${encodeURIComponent(c[1])}/supermarket/leaflet" target="_blank" rel="noopener">未登録の店のチラシを見る(トクバイ・${E(c[1])}付近)</a>`;
   if (map && map.getSource('st')) { map.getSource('st').setData(fc(near.map(q => pt(q.lo, q.la, { on: q.c ? 1 : 0, i: near.indexOf(q) })).reverse())); map.getSource('ci').setData(circle()); }
 }
 // 店名でも探せる(例:イオン○○店)。関東の店の一覧は、最初に入力したときだけ読む
