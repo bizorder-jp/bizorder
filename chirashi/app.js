@@ -7,6 +7,8 @@ let pick = null;
 const KEY = 'chirashi-v7', S = { mode: 'area', lat: 35.3276, lon: 139.3495, r: 10000, name: '平塚駅', ch: ['ビッグ・エー', 'コモディイイダ', '食品館あおば', 'フレッセイ', 'タイヨー・ビッグハウス'], day: '', cat: '', cmp: false, home: '', fav: [], my: [], fc: [] };
 try { if (PROD) { const o = JSON.parse(localStorage.getItem('shoken-v1') || 'null'); if (o && isFinite(o.lat) && isFinite(o.lon)) Object.assign(S, { lat: o.lat, lon: o.lon,  name: o.name || '選んだ場所' }); } const o = JSON.parse(localStorage.getItem(KEY) || '{}'); for (const k in S) if (typeof o[k] === typeof S[k] && Array.isArray(o[k]) === Array.isArray(S[k])) S[k] = o[k]; } catch (e) {}
 { const q = new URLSearchParams(location.search), m = /^(\d+(?:\.\d+)?),(\d+(?:\.\d+)?)$/.exec(q.get('p') || ''), r = +q.get('r'); if (m) { S.mode = 'area'; S.lat = +m[1]; S.lon = +m[2]; S.name = (q.get('n') || '選んだ場所').slice(0, 30); if (r >= 100 && r <= 10000) S.r = r; } const t = /^(\d+(?:\.\d+)?),(\d+(?:\.\d+)?)$/.exec(q.get('s') || ''); if (t) { S.mode = 'area'; if (!m) { S.lat = +t[1]; S.lon = +t[2]; S.name = (q.get('sn') || '選んだ店').slice(0, 40); } pick = { n: (q.get('sn') || '店名の登録なし').slice(0, 40), la: +t[1], lo: +t[2] }; } if (m || t) S.home = S.name; }
+// 場所の入力を出すのは「近所で見る」で、まだ場所がないときだけ(チェーンで見るは場所がいらない)
+const need = () => !S.home && S.mode === 'area';
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 let HIST = null, D, SEA, CHN, LNK, small = 0, PREF, CITY, STN, SIX, map, all = false, near = [], word = '', seq = 0, labs = []; const chunk = {};
 const pad = x => String(x).padStart(2, '0'), iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, TODAY = iso(new Date());
@@ -45,7 +47,7 @@ const price = (o, c) => { const u = unitOf(o), one = o[7] === 1; return `<div cl
 const span = o => o[1] === o[2] ? day(o[1]) + '限り' : `${day(o[1])}〜${day(o[2])}`, C = id => D.chains.find(c => c.id === id);
 function draw() {
   if (S.day !== 'all' && (!S.day || S.day < TODAY)) S.day = TODAY;
-  save(); document.body.classList.toggle('first', !S.home); $('hn').textContent = S.home ? S.name : ''; const area = S.mode === 'area', P = picked(); $('area').hidden = !area; $('chain').hidden = area; for (const b of $('tab').children) b.setAttribute('aria-pressed', b.dataset.m === S.mode);
+  save(); document.body.classList.toggle('first', need()); $('hn').textContent = S.home ? S.name : ''; const area = S.mode === 'area', P = picked(); $('area').hidden = !area; $('chain').hidden = area; for (const b of $('tab').children) b.setAttribute('aria-pressed', b.dataset.m === S.mode);
   drawFc(); if (area) drawArea(); else { drawChain(); $('rest').hidden = false; }
   // 日付:今日から登録のある日まで
   const end = lastDay(), ds = []; for (let d = new Date(TODAY + 'T00:00'); iso(d) <= end && ds.length < 7; d.setDate(d.getDate() + 1)) ds.push(iso(d));
@@ -86,14 +88,14 @@ function mine() {
 // お気に入りのチェーン(5つまで)。最初の画面と、選んだあとの上の帯で同じ部品を使う
 let ed = false;
 function drawFc() {
-  const open = !S.home || ed, reg = D.chains.filter(c => !c.my).map(c => c.name), w = kana($('fcq').value.trim()); $('fch').classList.toggle('open', open);
+  const open = need() || ed, reg = D.chains.filter(c => !c.my).map(c => c.name), w = kana($('fcq').value.trim()); $('fch').classList.toggle('open', open);
   $('fct').textContent = open ? 'お気に入りのチェーンを選ぶ' : 'お気に入りのチェーン';
   const L = open ? CHN.filter(c => !w || kana(c[0]).includes(w)).sort((x, y) => reg.includes(y[0]) - reg.includes(x[0]) || y[1] - x[1]).slice(0, w ? 24 : reg.length + 5).map(c => c[0]) : S.fc;
   $('fcl').innerHTML = (open ? [...new Set([...S.fc, ...L])] : L).map(n => `<button type="button" data-c="${E(n)}" ${open ? `aria-pressed="${S.fc.includes(n)}"` : `aria-label="${E(n)}の特売だけを見る"`}>${reg.includes(n) ? '<i class="dot on"></i>' : ''}${E(n)}</button>`).join('') || (open ? '<p class="sub">見つかりませんでした。</p>' : '');
   const no = S.fc.filter(n => !reg.includes(n)); $('fcm').textContent = open ? `${S.fc.length}/5 選択中。赤い丸は、特売の価格を見られるチェーンです。${no.length ? no.join('・') + 'は公式チラシへのリンクだけです。' : ''}` : S.fc.length ? '名前を押すと、そのチェーンだけの特売を見られます' : 'よく行くチェーンを選ぶと、いつも先頭に並びます';
-  $('fcgo').hidden = !S.fc.length; $('fcgo').textContent = S.fc.length > 1 ? `選んだ${S.fc.length}つの特売を見くらべる` : 'このチェーンの特売を見る'; $('fce').hidden = !S.home; $('fce').textContent = ed ? '閉じる' : S.fc.length ? '選び直す' : 'チェーンを選ぶ';
+  $('fcgo').hidden = !S.fc.length; $('fcgo').textContent = S.fc.length > 1 ? `選んだ${S.fc.length}つの特売を見くらべる` : 'このチェーンの特売を見る'; $('fce').hidden = need(); $('fce').textContent = ed ? '閉じる' : S.fc.length ? '選び直す' : 'チェーンを選ぶ';
 }
-function goFc(L) { S.ch = [...L]; S.mode = 'chain'; S.home ||= S.name; S.cat = ''; ed = false; pick = null; $('fcq').value = $('cq').value = ''; draw(); $('rest').scrollIntoView({ block: 'start' }); }
+function goFc(L) { S.ch = [...L]; S.mode = 'chain'; S.cat = ''; ed = false; pick = null; $('fcq').value = $('cq').value = ''; draw(); $('rest').scrollIntoView({ block: 'start' }); }
 function drawFav() {
   $('favl').innerHTML = S.fav.map((f, i) => `<li><button type="button" class="lnk" data-g="${i}">${E(f.n)}</button><button type="button" class="star" data-x="${i}" aria-label="${E(f.n)}を外す">×</button></li>`).join('') || '<li class="sub">まだありません。近所の店の ☆ を押すと、ここに並びます(5店まで)。</li>';
   const F = S.fav.map(f => ({ ...f, c: chainOf(f.n, +cityOf(f.la, f.lo)[0].slice(0, 2)) })), ok = F.filter(f => f.c), ids = [...new Set([...ok.map(f => f.c.id), ...near.filter(q => q.c).map(q => q.c.id)])];
@@ -214,10 +216,10 @@ function here(msg) {
     end(ac > 300 ? `現在地は約${ac < 1000 ? n0(Math.ceil(ac / 100) * 100) + 'm' : (ac / 1000).toFixed(1) + 'km'}ずれている場合があります。違うときは、地図を押して直してください。` : '');
   }, e => end(e.code === 1 ? '現在地の利用が許可されていません。ブラウザの設定で位置情報を許可するか、郵便番号か市区町村で探してください。' : '現在地がわかりませんでした。もう一度押すか、郵便番号か市区町村で探してください。'), { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
 }
-document.querySelectorAll('.here').forEach(b => { b.hidden = !navigator.geolocation; b.onclick = () => here(() => S.home ? $('msg') : $('fm')); });
+document.querySelectorAll('.here').forEach(b => { b.hidden = !navigator.geolocation; b.onclick = () => here(() => need() ? $('fm') : $('msg')); });
 $('mf').onsubmit = e => { e.preventDefault(); const f = new FormData(e.target), m = { c: String(f.get('c')).trim(), k: String(f.get('k')).trim(), a: +f.get('a'), u: String(f.get('u')), p: Math.round(+f.get('p')), d: TODAY }; if (!m.c || !m.k || !(m.a > 0) || !(m.p > 0)) { $('mm').textContent = '店・商品・量・価格を入れてください。'; return; } if (S.my.length >= 50) S.my.shift(); S.my.push(m); $('mm').textContent = `${m.c}の${m.k}を、比較に入れました。`; e.target.k.value = e.target.p.value = ''; mine(); if (S.mode === 'area') stores(); else draw(); };
 $('ml').onclick = e => { const b = e.target.closest('[data-i]'); if (b) { S.my.splice(+b.dataset.i, 1); mine(); stores(); } };
-$('fcl').onclick = e => { const b = e.target.closest('button'); if (!b) return; const n = b.dataset.c; if (S.home && !ed) return goFc([n]); if (S.fc.includes(n)) S.fc = S.fc.filter(x => x !== n); else if (S.fc.length < 5) S.fc = [...S.fc, n]; else { $('fcm').textContent = '選べるのは5つまでです。どれかを外してください。'; return; } draw(); [...$('fcl').children].find(x => x.dataset.c === n)?.focus({ preventScroll: true }); };
+$('fcl').onclick = e => { const b = e.target.closest('button'); if (!b) return; const n = b.dataset.c; if (!need() && !ed) return goFc([n]); if (S.fc.includes(n)) S.fc = S.fc.filter(x => x !== n); else if (S.fc.length < 5) S.fc = [...S.fc, n]; else { $('fcm').textContent = '選べるのは5つまでです。どれかを外してください。'; return; } draw(); [...$('fcl').children].find(x => x.dataset.c === n)?.focus({ preventScroll: true }); };
 $('fcq').oninput = drawFc; $('fcgo').onclick = () => goFc(S.fc); $('fce').onclick = () => { ed = !ed; $('fcq').value = ''; draw(); };
 $('skip').onclick = () => { S.home = S.name; draw(); if (map) setTimeout(() => { map.resize(); fit(); }, 60); }; $('chg').onclick = () => { S.home = ''; pick = null; draw(); $('fq').focus(); };
 $('favl').onclick = e => { const x = e.target.closest('[data-x]'), g = e.target.closest('[data-g]'); if (x) { S.fav.splice(+x.dataset.x, 1); draw(); } else if (g) { const f = S.fav[+g.dataset.g]; choose({ ...f, c: chainOf(f.n, +cityOf(f.la, f.lo)[0].slice(0, 2)) }, true); } };
