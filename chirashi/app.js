@@ -267,7 +267,7 @@ $('pq').oninput = e => { word = e.target.value.trim(); table(offers(), picked())
   try {
     await loadShops(); let c; [D, SEA, CHN, LNK, c, STN, SIX] = await Promise.all([J('data/offers.json'), J('data/season.json'), J('data/chains.json'), J('data/links.json?v=4'), J(SK + 'city.json'), J(SK + 'station.json'), PROD ? J(SK + 's/index.json') : J(SK + 'stores_food.json').then(o => { for (const k in o) chunk[k] = Promise.resolve(o[k]); return { f: [] }; })]); PREF = c.pref; CITY = c.city; if (PROD) { LNK = LNK.filter(l => l[4] !== 'ask'); const h = D.chains.filter(c => c.hold).map(c => c.id); D.chains = D.chains.filter(c => !c.hold); D.offers = D.offers.filter(o => !h.includes(o[0])); } D.chains.forEach(x => { x.rx = new RegExp(x.re); x.ox = x.only ? new RegExp(x.only) : null; }); LNK.forEach(l => { l.rx = new RegExp(l[1]); });
     try { const h = (await J('data/hist/index.json')).filter(d => new Date(D.updated) - new Date(d) >= 5 * 864e5).pop(); if (h) HIST = { d: h, rows: await J(`data/hist/${h}.json`) }; } catch (e) {}
-    $('ofn').textContent = LNK.length; $('prn').textContent = D.chains.length; drawOfl();
+    $('ofn').textContent = LNK.length + NOL().length; $('prn').textContent = D.chains.length; drawOfl();
   } catch (e) { $('msg').textContent = 'データを読み込めませんでした。ページを開き直してください。'; throw e; }
   mine(); $('mc').innerHTML = CHN.map(c => `<option value="${E(c[0])}">`).join(''); $('mk').innerHTML = [...new Set(D.offers.map(o => o[4]))].map(k => `<option value="${E(k)}">`).join('');
   const far = !kanto(S.lat, S.lon); if (far) { Object.assign(S, { lat: 35.3276, lon: 139.3495, r: 10000, name: '平塚駅' }); pick = null; }

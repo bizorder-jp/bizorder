@@ -24,9 +24,11 @@ const flyerOf = q => q.fl || (q.fl = flyerAt(q.n, q.la, q.lo));
 const bname = (c, s) => s.startsWith(c.slice(0, 3)) || c === 'コープ' ? s : c.split('・')[0].replace(/\(.*/, '').replace(/^(ビッグ|ザ|ドン)$/, () => c.split('(')[0]) + ' ' + s;
 const sname = q => { const s = flyerOf(q).s; return s ? bname((q.f || official(q.n))[0], s) : q.n; };
 const flink = q => { const f = flyerOf(q); return `<a class="fl" href="${E(f.u)}" target="_blank" rel="noopener" aria-label="${E(sname(q))}の${f.info ? 'ページを開く' : f.own || f.page ? 'チラシを開く' : '公式ページを開く'}">${f.info ? '店のページ' : f.own || f.page ? 'チラシ' : '公式へ'}</a>`; };
-// 公式チラシのリンク一覧。近所にその会社の店があれば、いちばん近い店のチラシへ
+// リンクのない会社は名前だけ出す(事前の許可が要る会社と、公式のチラシが見つからない会社。12/27 運営OK)
+const NOL = () => CHN.map(c => c[0]).filter((n, i, a) => !official(n) && !LNK.some(l => l[0] === n) && n !== 'スーパーオオゼキ' && a.indexOf(n) === i);
+// 全チェーンの一覧。価格のある会社が先。近所にその会社の店があれば、いちばん近い店のチラシへ
 function drawOfl() {
   const by = {}; if (S.home && S.mode === 'area') for (const q of [...near].sort((a, b) => a.d - b.d)) if (q.f && !by[q.f[0]] && flyerOf(q).own) by[q.f[0]] = q;
-  $('ofl').innerHTML = LNK.map(l => { const y = D.chains.some(c => c.name === l[0]), q = by[l[0]], T = !q && !(isInfo(l[0]) && isPage(l[0], S.lat, S.lon)) && SHP[l[0]], g = T && byPos(T, ...(S.home && S.mode === 'area' ? [S.lat, S.lon] : [35.6813, 139.7668]), 0); // 近所に店がない会社は、いちばん近い店(場所がないときは東京駅から)
-    return `<a href="${E(q ? flyerOf(q).u : g ? T[0] + g.s[0] + T[1] : l[2])}" target="_blank" rel="noopener"><b>${E(l[0])}</b><span>${E(q ? sname(q) + (flyerOf(q).info ? 'のページへ' : 'のチラシへ') : g ? bname(l[0], g.s[1]) + (isInfo(l[0]) ? 'のページへ' : 'のチラシへ') : l[3] || (isPage(l[0], S.lat, S.lon) ? '公式チラシへ' : '公式ページへ'))}</span><em class="${y ? 'y' : ''}">${y ? part(D.chains.find(c => c.name === l[0])) ? 'おすすめ商品の価格だけ' : '価格も比べられる' : 'リンクだけ'}</em></a>`; }).join('');
+  $('ofl').innerHTML = [...LNK].sort((a, b) => D.chains.some(c => c.name === b[0]) - D.chains.some(c => c.name === a[0])).map(l => { const y = D.chains.some(c => c.name === l[0]), q = by[l[0]], T = !q && !(isInfo(l[0]) && isPage(l[0], S.lat, S.lon)) && SHP[l[0]], g = T && byPos(T, ...(S.home && S.mode === 'area' ? [S.lat, S.lon] : [35.6813, 139.7668]), 0); // 近所に店がない会社は、いちばん近い店(場所がないときは東京駅から)
+    return `<a href="${E(q ? flyerOf(q).u : g ? T[0] + g.s[0] + T[1] : l[2])}" target="_blank" rel="noopener"><b>${E(l[0])}</b><span>${E(q ? sname(q) + (flyerOf(q).info ? 'のページへ' : 'のチラシへ') : g ? bname(l[0], g.s[1]) + (isInfo(l[0]) ? 'のページへ' : 'のチラシへ') : l[3] || (isPage(l[0], S.lat, S.lon) ? '公式チラシへ' : '公式ページへ'))}</span><em class="${y ? 'y' : ''}">${y ? part(D.chains.find(c => c.name === l[0])) ? 'おすすめ商品の価格だけ' : '価格も比べられる' : '価格は公式チラシで'}</em></a>`; }).join('') + NOL().map(n => `<div class="nol"><b>${E(n)}</b><em>価格・リンクはまだありません</em></div>`).join('');
 }
