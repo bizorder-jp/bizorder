@@ -46,7 +46,9 @@ const favTop = L => [...L].sort((x, y) => S.fc.includes(y.name) - S.fc.includes(
 // 近所のチェーンを近い順に。円の外から足した分は out=true
 const uniq = L => [...new Set(L.map(q => q.c).filter(Boolean))], around = () => { const a = uniq(near); return [...a, ...uniq(ext).filter(c => !a.includes(c)).slice(0, Math.max(0, MINC - a.length))]; };
 const dist = d => d < 1000 ? n0(Math.round(d / 10) * 10) + 'm' : (d / 1000).toFixed(1) + 'km', nearest = c => near.find(q => q.c === c) || ext.find(q => q.c === c);
-const picked = () => favTop(picks()), picks = () => S.mode === 'area' && pick ? (pick.c ? [pick.c] : []) : S.mode === 'area' ? around() : D.chains.filter(c => S.ch.includes(c.name));
+// 自分で価格を足した店は、近所になくても・チェーンを選んでいなくても、必ず表に出す(チラシのない店は先頭)
+const own = c => S.my.some(m => m.id === c.id), withOwn = L => [...D.chains.filter(c => c.my), ...L.filter(c => !c.my), ...D.chains.filter(c => !c.my && own(c) && !L.includes(c))];
+const picked = () => favTop(picks()), picks = () => S.mode === 'area' && pick ? (pick.c ? [pick.c] : []) : withOwn(S.mode === 'area' ? around() : D.chains.filter(c => S.ch.includes(c.name)));
 const offers = () => { const ids = picked().map(c => c.id); return D.offers.filter(o => ids.includes(o[0]) && on(o)); };
 const rows = L => { const m = new Map(); for (const o of L) { const k = o[3] + o[4]; m.has(k) ? m.get(k).push(o) : m.set(k, [o]); } return [...m.values()]; };
 // 2チェーン以上・同じ単位のときだけ、割安を付ける
@@ -85,11 +87,13 @@ function versus(ids) {
 }
 const week = (id, o) => { if (!HIST) return null; const u = unitOf(o), h = HIST.rows.filter(r => r[0] === id && r[1] === o[4]).map(r => unitOf([0, 0, 0, 0, 0, 0, 0, r[3], r[4], r[5]])).filter(x => x[0] === u[0]); return h.length && u[0] ? u[1] - Math.min(...h.map(x => x[1])) : null; };
 // 自分で見つけた価格(値札・レシート)。この端末に残し、1週間だけ比較に入れる
+const same = s => kana(nz(s)).replace(/[・･.\-]/g, '');
 function mine() {
   D.offers = D.offers.filter(o => !o[11]); D.chains = D.chains.filter(c => !c.my); S.my = S.my.filter(m => (new Date(TODAY) - new Date(m.d)) / 864e5 < 7);
   for (const m of S.my) {
-    let c = D.chains.find(x => x.name === m.c); if (!c) { c = { id: 'my:' + m.c, my: 1, name: m.c, rx: new RegExp('^' + m.c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), pref: [8, 9, 10, 11, 12, 13, 14], ox: null, area: '自分で入れた価格', flyer: '自分で入れた価格', page: (official(m.c) || [])[2] || '#', seen: m.d }; D.chains.push(c); }
-    const e = new Date(m.d + 'T00:00'); e.setDate(e.getDate() + 6); const old = D.offers.find(o => o[4] === m.k); D.offers.push([c.id, m.d, iso(e), old ? old[3] : 'g', m.k, m.k, m.a + m.u, m.a, m.u, m.p, '自分で入れた価格', 1]);
+    // 「ビッグエー」と「ビッグ・エー」のような書き方の違いは、同じ店として扱う
+    let c = D.chains.find(x => same(x.name) === same(m.c) || !x.my && x.rx.test(m.c.normalize('NFKC'))); if (!c) { c = { id: 'my:' + m.c, my: 1, name: m.c, rx: new RegExp('^' + m.c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), pref: [8, 9, 10, 11, 12, 13, 14], ox: null, area: '自分で入れた価格', flyer: '自分で入れた価格', page: (official(m.c) || [])[2] || '#', seen: m.d }; D.chains.push(c); } m.id = c.id;
+    const e = new Date(m.d + 'T00:00'); e.setDate(e.getDate() + 6); const old = D.offers.find(o => same(o[4]) === same(m.k)); D.offers.push([c.id, m.d, iso(e), old ? old[3] : 'g', old ? old[4] : m.k, m.k, m.a + m.u, m.a, m.u, m.p, '自分で入れた価格', 1]);
   }
   $('ml').innerHTML = S.my.map((m, i) => `<li><span>${E(m.c)} ${E(m.k)} ${m.a}${E(m.u)} <b>${n0(m.p)}円</b></span><button type="button" class="star" data-i="${i}" aria-label="消す">×</button></li>`).join('');
 }
@@ -155,7 +159,7 @@ const out = (c, h) => c.page && c.page !== '#' ? `<a class="out" href="${E(fpage
 // 表の上の案内:どの店をくらべているか/価格を載せていない近所のチェーンは、いちばん近い店のチラシへ
 function around2(P) {
   if (S.mode !== 'area' || pick) { $('nb').innerHTML = ''; return; }
-  const far = P.filter(c => !near.some(q => q.c === c)), m = new Map(); for (const q of [...near].sort((a, b) => a.d - b.d)) if (!q.c && q.f && !m.has(q.f[0]) && !D.chains.some(c => c.name === q.f[0])) m.set(q.f[0], q);
+  const far = P.filter(c => !own(c) && !near.some(q => q.c === c)), m = new Map(); for (const q of [...near].sort((a, b) => a.d - b.d)) if (!q.c && q.f && !m.has(q.f[0]) && !D.chains.some(c => c.name === q.f[0])) m.set(q.f[0], q);
   const km = S.r / 1000 + 'km';
   $('nb').innerHTML = (P.length ? `<p class="sub">くらべている店:${P.map(c => { const q = nearest(c); return q ? `${E(q.n)}(${dist(q.d)})` : E(c.name); }).join('、')}${far.length ? `<br>${km}の中だけでは少ないため、${E(far.map(c => c.name).join('・'))}は${km}より遠い店から足しています` : ''}</p>` : '')
     + (m.size ? `<p style="font-weight:700;margin-top:10px">価格をまだ載せていない近所のチェーン</p><p class="sub">押すと、いちばん近い店のチラシか公式ページが開きます</p><div class="chips nbl">${[...m].slice(0, 12).map(([n, q]) => `<a href="${E(flyerOf(q).u)}" target="_blank" rel="noopener">${E(n)} <small>${dist(q.d)}</small></a>`).join('')}</div>` : '');
@@ -239,7 +243,9 @@ function here(msg) {
   }, e => end(e.code === 1 ? '現在地の利用が許可されていません。ブラウザの設定で位置情報を許可するか、郵便番号か市区町村で探してください。' : '現在地がわかりませんでした。もう一度押すか、郵便番号か市区町村で探してください。'), { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
 }
 document.querySelectorAll('.here').forEach(b => { b.hidden = !navigator.geolocation; b.onclick = () => here(() => need() ? $('fm') : $('msg')); });
-$('mf').onsubmit = e => { e.preventDefault(); const f = new FormData(e.target), m = { c: String(f.get('c')).trim(), k: String(f.get('k')).trim(), a: +f.get('a'), u: String(f.get('u')), p: Math.round(+f.get('p')), d: TODAY }; if (!m.c || !m.k || !(m.a > 0) || !(m.p > 0)) { $('mm').textContent = '店・商品・量・価格を入れてください。'; return; } if (S.my.length >= 50) S.my.shift(); S.my.push(m); $('mm').textContent = `${m.c}の${m.k}を、比較に入れました。`; e.target.k.value = e.target.p.value = ''; mine(); if (S.mode === 'area') stores(); else draw(); };
+$('mf').onsubmit = e => { e.preventDefault(); const f = new FormData(e.target), m = { c: String(f.get('c')).trim(), k: String(f.get('k')).trim(), a: +f.get('a'), u: String(f.get('u')), p: Math.round(+f.get('p')), d: TODAY }; if (!m.c || !m.k || !(m.a > 0) || !(m.p > 0)) { $('mm').textContent = '店・商品・量・価格を入れてください。'; return; } if (S.my.length >= 50) S.my.shift(); S.my.push(m); $('mm').innerHTML = `${E(m.c)}の${E(m.k)}を、比較に入れました。<button type="button" class="lnk" id="mgo">表で見る</button>`; e.target.k.value = e.target.p.value = ''; mine(); if (S.mode === 'area') stores(); else draw(); };
+// 足した商品を、しぼりこみや1店だけの表示を外して表で見せる
+$('mm').onclick = e => { if (e.target.id !== 'mgo' || !S.my.length) return; const m = S.my[S.my.length - 1], o = D.offers.find(o => o[11] && o[0] === m.id && same(o[4]) === same(m.k)); pick = null; S.cat = ''; S.cmp = false; S.day = TODAY; word = $('pq').value = o ? o[4] : m.k; draw(); $('th2').scrollIntoView({ block: 'start' }); };
 $('ml').onclick = e => { const b = e.target.closest('[data-i]'); if (b) { S.my.splice(+b.dataset.i, 1); mine(); stores(); } };
 $('fcl').onclick = e => { const b = e.target.closest('button'); if (!b) return; const n = b.dataset.c; if (!need() && !ed) return goFc([n]); if (S.fc.includes(n)) S.fc = S.fc.filter(x => x !== n); else if (S.fc.length < 5) S.fc = [...S.fc, n]; else return full($('fcm'), n); draw(); [...$('fcl').children].find(x => x.dataset.c === n)?.focus({ preventScroll: true }); };
 $('fcq').oninput = drawFc; $('fcgo').onclick = () => goFc(S.fc); $('fce').onclick = () => { ed = !ed; $('fcq').value = ''; draw(); };
