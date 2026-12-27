@@ -135,7 +135,7 @@ def dept():
 def today():
     L=[o for o in OF if o[1]<=T];G=order(group(L));w,n=wins(G,15);lim=[o for o in L if o[2]==T];ids=by_n(L)
     b=f'<p>{day(T)}に使えるチラシの特売を、関東の{len(ids)}チェーン・{len(L)}件から選びました。今日で終わる物と、ほかの店より安い物を先に出しています。</p>{GO}'
-    if w: b+=f'<h2>今日、ほかのスーパーより安い物</h2><ul>{w}</ul>'
+    if w: b+=f'<h2>今日、のせている店の中で安い物</h2><ul>{w}</ul><p><small>銘柄・量・品質の違いは考えていません。</small></p>'
     b+=ad('top1','ad1')
     if lim:
         b+=f'<h2>今日({day(T)})で終わる特売</h2>'
@@ -197,7 +197,7 @@ def today_box():
         t=f'<a href="{u}">{E(n)}のチラシ</a>' if u else f'{E(n)}のチラシ'
         h+=f'<li>{t} … 今日の特売{len(x)}件({E(k)}など)</li>'
     h+='</ul>'
-    if w: h+=f'<h2>今日、ほかのスーパーより安い物</h2><ul>{w}</ul><p><a href="kyou.html">今日の特売品をもっと見る</a></p>'
+    if w: h+=f'<h2>今日、のせている店の中で安い物</h2><ul>{w}</ul><p><small>銘柄・量・品質の違いは考えていません。</small></p><p><a href="kyou.html">今日の特売品をもっと見る</a></p>'
     return h
 def head_text(s):
     n=len(J(R+'data/links.json'));L=[o for o in OF if o[1]<=T and o[0] not in PT]
@@ -236,6 +236,7 @@ def patch():
         s=s.replace('</h1>','</h1>'+ADN,1)
         if 'googletagmanager' not in s: s=s.replace('</head>',GA+'</head>',1)
         for n in [n for n,u in PAGE.items() if u==f]: s=old_page(s,n)
+        s=s.replace('ですです。','です。')
         if s!=a: open(R+f,'w',encoding='utf8').write(s)
 dept();today();osechi();pref();patch()
 print('かごくらべ',T,len(OF),'件')
