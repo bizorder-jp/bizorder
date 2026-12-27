@@ -13,10 +13,11 @@ def day(s):
     d=datetime.date.fromisoformat(s);return f'{d.month}/{d.day}({"月火水木金土日"[d.weekday()]})'
 span=lambda o:day(o[1])+'限り' if o[1]==o[2] else f'{day(o[1])}〜{day(o[2])}'
 D=J(R+'data/offers.json');CH={c['id']:c for c in D['chains']};CAT=dict(D['cats'])
+PT={c['id'] for c in D['chains'] if 'チラシの価格ではありません' in c['area']}  # チラシでなく、公式の「おすすめ商品」だけのチェーン
 OF=[o for o in D['offers'] if o[2]>=T and o[0] in CH]
 PAGE={}  # チェーン別ページのファイル名(index.html のリンクから読む)
 S0=open(R+'index.html',encoding='utf8').read()
-for f,n in re.findall(r'<a href="([a-z0-9-]+\.html)">([^<]+)のチラシ</a>',re.sub(r'<!--seo-->.*?<!--/seo-->','',S0,flags=re.S)): PAGE[n]=f
+for f,n in re.findall(r'<a href="([a-z0-9-]+\.html)">([^<]+)の(?:チラシ|おすすめ商品)</a>',re.sub(r'<!--seo-->.*?<!--/seo-->','',S0,flags=re.S)): PAGE[n]=f
 
 # ---------- 広告(A8.net・掲載サイト=かごくらべ) ----------
 ADS={
@@ -70,7 +71,7 @@ def row(o):
     c=CH[o[0]];u=unit(o);per=f'・{u[0]}あたり{yen(u[1])}円' if u[0] and o[7]!=1 and not(o[8]=='g' and o[7]==100) else ''
     nm=f'<a href="{PAGE[c["name"]]}"><b>{E(c["name"])}</b></a>' if c['name'] in PAGE else f'<b>{E(c["name"])}</b>'
     nt=f'・{E(o[10])}' if o[10] and o[10]!='酒' else ''
-    return f'<tr><td>{nm} {E(o[5])}<small>{E(o[6])}{per}・{span(o)}{nt}</small></td><td class="p"><a href="{E(c["page"])}" target="_blank" rel="noopener"><b>{n0(o[9])}</b>円</a><small>税込{tax(o)}円</small></td></tr>'
+    return f'<tr><td>{nm} {E(o[5])}<small>{E(o[6])}{per}・{span(o)}{nt}{"・公式のおすすめ商品" if o[0] in PT else ""}</small></td><td class="p"><a href="{E(c["page"])}" target="_blank" rel="noopener"><b>{n0(o[9])}</b>円</a><small>税込{tax(o)}円</small></td></tr>'
 def key(o):
     u=unit(o);return (u[0] is None,u[0] or '',u[1])
 def table(g): return '<table>'+''.join(row(o) for o in sorted(g,key=key))+'</table>'
@@ -154,15 +155,15 @@ def pref():
     P,URL,NOTE=prefs()
     for p,(k,n) in PREF.items():
         c=P[p];L=[o for o in OF if p in CH[o[0]]['pref']];ids=by_n(L);G=order(group(L));w,_=wins(G,8);pn=n+('都' if p==13 else '県')
-        cs=sorted(c.items(),key=lambda z:-sum(z[1].values()));tot=sum(sum(v.values()) for v in c.values());ct=collections.Counter()
+        idn=[i for i in ids if i not in PT];cs=sorted(c.items(),key=lambda z:-sum(z[1].values()));tot=sum(sum(v.values()) for v in c.values());ct=collections.Counter()
         for v in c.values(): ct.update(v)
-        b=f'<p>{pn}にあるスーパーのうち、公式のチラシを見られる{len(cs)}チェーン・約{tot}店をまとめました。{E(names(ids[:5]))}は、特売の価格もこのサイトで比べられます。</p>{GO}'
+        b=f'<p>{pn}にあるスーパーのうち、公式のチラシを見られる{len(cs)}チェーン・約{tot}店をまとめました。{E(names(idn[:5]))}は、特売の価格もこのサイトで比べられます。</p>{GO}'
         if w: b+=f'<h2>{n}で買えるチェーンの、今週安い物</h2><ul>{w}</ul>'
         if ids:
             b+=f'<h2>特売価格を比べられるチェーン</h2><ul>'
             for i in ids:
-                x=CH[i];m=sum(o[0]==i for o in L);u=PAGE.get(x['name']);t=f'<a href="{u}"><b>{E(x["name"])}のチラシ</b></a>' if u else f'<b>{E(x["name"])}</b>'
-                b+=f'<li>{t} … いま{m}件の特売。{E(x["area"])}</li>'
+                x=CH[i];m=sum(o[0]==i for o in L);u=PAGE.get(x['name']);t=f'<a href="{u}"><b>{E(x["name"])}の{"おすすめ商品" if i in PT else "チラシ"}</b></a>' if u else f'<b>{E(x["name"])}</b>'
+                b+=f'<li>{t} … いま{m}件{"" if i in PT else "の特売"}。{E(x["area"])}</li>'
             b+='</ul>'
         b+=ad('top1','ad1')+f'<h2>{pn}のスーパーの公式チラシ</h2><table>'
         for a,v in cs:
@@ -170,7 +171,7 @@ def pref():
             b+=f'<tr><td><a href="{E(URL[a])}" target="_blank" rel="noopener"><b>{E(a)}</b></a>{nt}<small>店が多い所:{E(q)}</small></td><td class="p">{sum(v.values())}店</td></tr>'
         b+=f'</table><p><small>店の数はOpenStreetMapの登録から数えた目安です。© OpenStreetMap の協力者(ODbL)</small></p><h2>スーパーが多い市区町村</h2><p>'+'、'.join(f'{E(x)}(約{y}店)' for x,y in ct.most_common(12))+'</p>'+ad('top2','ad2')
         tn='・'.join(x for x,_ in cs[:4])
-        page(k+'.html',f'{pn}のスーパーのチラシ・特売情報|{len(cs)}チェーン・約{tot}店 かごくらべ',f'{pn}のスーパーのチラシ・今日の特売情報',f'{pn}のスーパーのチラシを{len(cs)}チェーン分まとめました。{tn}などの公式チラシへのリンクと、{names(ids[:3])}などの特売価格の比較。登録なし・無料。',b)
+        page(k+'.html',f'{pn}のスーパーのチラシ・特売情報|{len(cs)}チェーン・約{tot}店 かごくらべ',f'{pn}のスーパーのチラシ・今日の特売情報',f'{pn}のスーパーのチラシを{len(cs)}チェーン分まとめました。{tn}などの公式チラシへのリンクと、{names(idn[:3])}などの特売価格の比較。登録なし・無料。',b)
 
 # ---------- いまあるページに広告とリンクを入れる ----------
 def put(s,mark,block,anchor,after=False):
