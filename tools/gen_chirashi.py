@@ -75,7 +75,7 @@ def row(o):
     c=CH[o[0]];u=unit(o);per=f'・{u[0]}あたり{yen(u[1])}円' if u[0] and o[7]!=1 and not(o[8]=='g' and o[7]==100) else ''
     nm=f'<a href="{PAGE[c["name"]]}"><b>{E(c["name"])}</b></a>' if c['name'] in PAGE else f'<b>{E(c["name"])}</b>'
     nt=f'・{E(o[10])}' if o[10] and o[10]!='酒' else ''
-    return f'<tr><td>{nm} {E(o[5])}<small>{E(o[6])}{per}・{span(o)}{nt}{"・公式のおすすめ商品" if o[0] in PT else ""}</small></td><td class="p"><a href="{E(c["page"])}" target="_blank" rel="noopener"><b>{n0(o[9])}</b>円</a><small>税込{tax(o)}円</small></td></tr>'
+    return f'<tr><td>{nm} {E(o[5])}<small>{E(o[6])}{per}・{span(o)}{nt}{"・公式のおすすめ商品" if o[0] in PT else ""}</small></td><td class="p">{f'<a href="{E(c["page"])}" target="_blank" rel="noopener">' if c["page"] else ''}<b>{n0(o[9])}</b>円{'</a>' if c["page"] else ''}<small>税込{tax(o)}円</small></td></tr>'
 def key(o):
     u=unit(o);return (u[0] is None,u[0] or '',u[1])
 def table(g): return '<table>'+''.join(row(o) for o in sorted(g,key=key))+'</table>'
