@@ -102,11 +102,12 @@ def prefs():
 # ---------- ページの型 ----------
 DEPT=[('yasai','v','野菜・果物','野菜','veg'),('niku','m','肉','肉','meat'),('sakana','f','魚','魚','fish'),('souzai','dz','惣菜・冷凍食品','惣菜','meal'),('kakouhin','g','加工食品・調味料','調味料','daily'),('wanichihai','j','豆腐・練り物・漬物','和日配','daily'),('gyunyu-tamago','yb','卵・牛乳・ハム・パン','卵や牛乳','baby'),('kome-osake','r','米・飲料・お酒','米やお酒','daily')]
 PREF={8:('ibaraki','茨城'),9:('tochigi','栃木'),10:('gunma','群馬'),11:('saitama','埼玉'),12:('chiba','千葉'),13:('tokyo','東京'),14:('kanagawa','神奈川')}
-NAV=[('kyou.html','今日の特売品')]+[(f'{k}.html',f'{n}の特売') for k,_,n,_,_ in DEPT]+[('osechi.html','おせちの材料'),('shun.html','旬の食材')]
+OSE=TD.month==12 or (TD.month==1 and TD.day<=3)  # おせちの材料のページへ、ほかのページからリンクする時期(12/1〜1/3)
+NAV=[('kyou.html','今日の特売品')]+[(f'{k}.html',f'{n}の特売') for k,_,n,_,_ in DEPT]+([('osechi.html','おせちの材料')] if OSE else [])+[('shun.html','旬の食材')]
 NAVP=[(f'{k}.html',f'{n}のスーパーのチラシ') for k,n in PREF.values()]
 def nav(me=''):
     f=lambda L:' / '.join(f'<a href="{u}">{E(t)}</a>' for u,t in L if u!=me and (u in MADE or os.path.exists(R+u)))
-    return f'<nav class="faq"><h2>部門ごとの特売を比べる</h2><p>{f(NAV)}</p><h2>県ごとのスーパーのチラシ</h2><p>{f(NAVP)}</p></nav>'
+    return f'<nav class="faq"><h2>部門ごとの特売を比べる</h2><p>{f(NAV)}</p><h2>県ごとのスーパーのチラシ</h2><p>{f(NAVP)}</p>{f"<h2>チェーンごとのチラシ</h2><p>{f([(u,n) for n,u in PAGE.items()])}</p>" if me else ""}</nav>'
 MADE={u for u,_ in NAV+NAVP}
 STY='<style>*{box-sizing:border-box;margin:0}body{font:500 16px/1.7 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic UI",sans-serif;color:#26312b;background:#fff}main,header div{max-width:880px;margin:0 auto;padding:0 16px}header{background:#f3f7f2;border-bottom:1px solid #d3e0d4;padding:14px 0}a{color:#1f5a41}h1{font-size:26px;line-height:1.4;margin:24px 0 10px}h2{font-size:20px;margin:30px 0 8px}h3{font-size:17px;margin:20px 0 4px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:9px 6px;border-bottom:1px solid #e0e7e0;text-align:left;vertical-align:top}td.p{text-align:right;white-space:nowrap}td.p b{font-size:20px;color:#c23a22}small{color:#5d675f;font-size:13px;display:block}.b{display:inline-block;background:#1f5a41;color:#fff;text-decoration:none;border-radius:8px;padding:10px 18px;margin:12px 8px 0 0;font-weight:700}ul{padding-left:1.2em}.bc{font-size:13px;color:#5d675f;margin-top:12px}.toc a{display:inline-block;padding:6px 10px 6px 0}footer{margin:36px 0;font-size:14px;color:#5d675f}</style>'
 def page(f,title,h1,desc,body,idx=True):
@@ -151,11 +152,27 @@ def today():
 OS=['かまぼこ','伊達巻','栗きんとん','黒豆','数の子','田作り','昆布巻','いくら','えび','かに','たこ','ぶり','酢だこ','里芋','れんこん','ごぼう','にんじん','たけのこ水煮','しいたけ','さつまいも','やつ頭','ロースハム(かたまり)','焼豚','切り餅','みつば']
 def osechi():
     A=group([o for o in OF if o[4] in OS]);G=collections.OrderedDict((('',n),[o for o in OF if o[4]==n]) for n in OS if any(k[1]==n for k in A));L=[o for g in G.values() for o in g];w,n=wins(G,12);ids=by_n(L)
-    b=f'<p>かまぼこ・伊達巻・栗きんとん・黒豆・数の子など、お正月のおせちに使う食材の特売を、関東の{len(ids)}チェーンのチラシから集めました。いま{len(L)}件あります。</p>{GO}'
+    b='' if OSE else '<p><b>お正月のおせちの特売は、12月に入るとまたチラシに載りはじめます。</b></p>'
+    b+=f'<p>かまぼこ・伊達巻・栗きんとん・黒豆・数の子など、お正月のおせちに使う食材の特売を、関東の{len(ids)}チェーンのチラシから集めました。いま{len(L)}件あります。</p>{GO}'
     if w: b+=f'<h2>おせちの材料が安いのはどの店?</h2><ul>{w}</ul>'
     b+=ad('fish','ad1')+f'<h2>食材ごとの価格くらべ</h2>{toc(G)}'+''.join(f'<h3 id="p{i}">{E(k[1])}</h3>{table(g)}' for i,(k,g) in enumerate(G.items()))
     b+='<h2>買う日の決め方</h2><p>表の日付が、その価格で買える日です。日もちする黒豆・栗きんとん・切り餅は先に、野菜や魚は使う日の近くの特売で買うと、むだが出にくくなります。日もちは、商品の表示で確かめてください。</p>'
     page('osechi.html','おせちの材料が安いスーパー|かまぼこ・伊達巻・栗きんとん・数の子の特売比較','おせちの材料が安いスーパーはどこ? チラシの特売を比較',f'おせちの材料(かまぼこ・伊達巻・栗きんとん・黒豆・数の子・かに)の特売を、関東{len(ids)}チェーンのチラシから比較。どのスーパーが安いか、いつまでの価格かがわかります。',b,len(L)>=15)
+
+def shun():  # 旬の食材(2026-12-28 スミス)。月が変わると題名も中身も変わる。期限が過ぎた価格は出さない
+    SE=J(R+'data/season.json')[str(TD.month)];m=TD.month;G=collections.OrderedDict((('',n),g) for n in SE for g in [[o for o in OF if o[4]==n]] if g);L=[o for g in G.values() for o in g];w,_=wins(G,8);no=[n for n in SE if ('',n) not in G]
+    b=f'<p>{m}月に旬をむかえる野菜・果物・魚と、関東のスーパーのチラシに載っている価格です。{day(T)}の時点で期間が残っている価格だけを出しています。</p>{GO}'
+    if w: b+=f'<h2>旬の食材が安いのはどの店?</h2><ul>{w}</ul>'
+    if G: b+=f'<h2>食材ごとの価格くらべ</h2>{toc(G)}'+''.join(f'<h3 id="p{i}">{E(k[1])}</h3>{table(g)}' for i,(k,g) in enumerate(G.items()))
+    if no: b+=f'<p><small>いまのチラシに載っていない旬の食材:{E("、".join(no))}</small></p>'
+    t=f'{m}月が旬の野菜・果物・魚とスーパーの特売価格'
+    page('shun.html',t+'|かごくらべ',t,f'{m}月が旬の野菜・果物・魚を、関東のスーパーのチラシ価格と一緒に一覧で。{"・".join(SE[:6])}などが、どの店でいくらかがわかります。',b)
+
+def shops_list():  # 「店で見る」の店名検索が読む一覧。店の正本(shoken/data/s)から毎日作り、変わったときだけ書く。古いコピーのままにしない(2026-12-28 スミス)
+    f=R+'shoken/stores_food.json';o=J(f);n={k:[x for x in J(f'shoken/data/s/{k}.json') if x[0]<2] for k in o}
+    a,b=(sum(len(v) for v in z.values()) for z in (o,n))
+    if b<a*.95: print('店名検索の一覧:店数が5%をこえて減ったので、作り直さない',a,b);return
+    if n!=o: json.dump(n,open(f,'w',encoding='utf8'),ensure_ascii=False,separators=(',',':'));print('店名検索の一覧',a,'→',b)
 
 def pref():
     P,URL,NOTE=prefs()
@@ -227,7 +244,7 @@ def patch():
     if "'ad_click'" not in s: s=s.replace("if(a)gtag('event','flyer_click'","if(a&&/(^| )sponsored( |$)/.test(a.rel))gtag('event','ad_click',{ad_name:a.dataset.ad||'',ad_place:'chirashi',transport_type:'beacon'});else if(a)gtag('event','flyer_click'",1)
     if 'top-edge.js' not in s: s=s.replace('</head>',EDGE+'</head>',1)
     if s!=S0: open(R+'index.html','w',encoding='utf8').write(s)
-    for f in list(PAGE.values())+['shun.html']:
+    for f in PAGE.values():
         if not os.path.exists(R+f): continue
         a=s=open(R+f,encoding='utf8').read();s=re.sub(r'<!--(ad1|ad2|seo)-->.*?<!--/\1-->\n?','',s,flags=re.S).replace(ADN_T,'')
         h=[m.start() for m in re.finditer('<h2',s)];ft=s.rfind('<footer')
@@ -241,5 +258,5 @@ def patch():
         for n in [n for n,u in PAGE.items() if u==f]: s=old_page(s,n)
         s=s.replace('ですです。','です。')
         if s!=a: open(R+f,'w',encoding='utf8').write(s)
-dept();today();osechi();pref();patch()
+dept();today();osechi();shun();pref();patch();shops_list()
 print('かごくらべ',T,len(OF),'件')
