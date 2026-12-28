@@ -1,0 +1,23 @@
+name: 広告リンクの点検
+# 使えない広告リンクが入ったとき(push)と、毎日1回(楽天のリンクは実際に開く)に確かめる。問題があれば失敗で終わる。
+# 公開リポジトリなので無料。
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 21 * * *"   # JST 6:17
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ads
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - run: python3 tools/check_ads.py ${{ github.event_name != 'push' && '--open' || '' }}

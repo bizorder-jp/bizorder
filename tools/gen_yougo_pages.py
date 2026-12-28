@@ -25,7 +25,9 @@ JS='<script>document.querySelectorAll(".qz").forEach(function(q){var a=+q.datase
 def book(t):
     b=BK.get(t)
     if not b:return ''
-    return f'<a class="adc" href="{E(b[2])}" target="_blank" rel="nofollow sponsored noopener" data-ad="{E(b[0])}" data-place="yougo_page"><span class="pr">PR</span><span><b>『{E(b[0])}』</b><small>{E(b[1])}|楽天ブックスで見る</small></span><span class="go">見る ›</span></a>'
+    ad=re.search(r'a8\.net|moshimo\.com|hb\.afl\.rakuten',b[2])  # 提携リンクのときだけPRを出す
+    sp='sponsored ' if ad else '';pr='<span class="pr">PR</span>' if ad else ''
+    return f'<a class="adc" href="{E(b[2])}" target="_blank" rel="nofollow {sp}noopener" data-ad="{E(b[0])}" data-place="yougo_page">{pr}<span><b>『{E(b[0])}』</b><small>{E(b[1])}|楽天ブックスで見る</small></span><span class="go">見る ›</span></a>'
 def quiz(qs):
     h=''
     for qi,(q,ch,a,ex) in enumerate(qs):
