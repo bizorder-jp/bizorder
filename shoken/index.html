@@ -46,7 +46,7 @@ td+td{white-space:nowrap}
 .maplibregl-map{font:inherit}.maplibregl-ctrl-group button{width:40px;height:40px}#ph{position:absolute;top:10px;right:10px;z-index:2;height:40px;padding:0 14px;border:1px solid var(--navy);border-radius:8px;background:#fff;color:var(--navy);font-weight:700;font-size:14px}
 @media(min-width:960px){.find{grid-template-columns:minmax(0,1fr) auto;align-items:start}.main{grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:32px}.mapbox{position:sticky;top:12px;align-self:start}#map{height:calc(100vh - 190px);max-height:820px;min-height:420px}}
 </style>
-<header class="wrap top"><h1>商圏日販マップ <small>無料の商圏分析ツール</small></h1><p>場所と半径を選ぶと、必要な日販とシェア、人口、食料品の支出がわかります</p>
+<header class="wrap top"><h1>商圏日販マップ <small>by BizOrder</small> <small>無料の商圏分析ツール</small></h1><p>場所と半径を選ぶと、必要な日販とシェア、人口、食料品の支出がわかります</p>
 <nav aria-label="ページ内"><a href="#goal">① シェアと日販</a><a href="#area">② 商圏の人口</a><a href="#food">③ 食料品の支出</a><a href="#rival">④ 競合店</a><a href="#about">計算の方法</a><a href="#src">出典・元データ</a><a href="guide.html">商圏分析のやり方</a></nav></header>
 <div class="wrap find"><form id="sf" role="search"><input type="search" id="q" aria-label="住所・駅名・建物名" placeholder="住所・駅名・建物名" autocomplete="off"><button class="btn">探す</button><button type="button" class="btn w" id="here"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>現在地にピンを刺す</button><div id="hits"></div></form>
 <div class="rad" id="rad" role="group" aria-label="半径"></div><p id="msg" role="status"></p><div id="hh2" role="status" hidden></div></div>
