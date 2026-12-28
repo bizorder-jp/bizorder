@@ -10,14 +10,17 @@ const yen = v => { v = Math.round(v); if (v < 1e4) return n0(v) + '円'; const m
 
 // ---------- 広告(ジョンが入れる)。空なら何も出ない ----------
 // 例:{place:'mid', name:'広告名', html:'<a rel="sponsored" data-ad="広告名" href="...">...</a>'}
-const ADS = [];
-for (const el of document.querySelectorAll('.ads')) { const a = ADS.filter(x => x.place === el.dataset.place); if (a.length) { el.innerHTML = '<small>広告</small>' + a.map(x => x.html).join(''); el.hidden = false; } }
+// リンクは楽天アフィリエイトの画面で作った物。変えてよいのは中の文字だけ
+const ADS = [
+  {place:'mid', name:'立地の科学', html:'<b>出店と立地の本</b><br><a href="https://hb.afl.rakuten.co.jp/hgc/5b9b1bd2.50a70629.5b9b1bd3.1ebcd223/?pc=https%3A%2F%2Fbooks.rakuten.co.jp%2Fsearch%3Fsitem%3D%25E7%25AB%258B%25E5%259C%25B0%25E3%2581%25AE%25E7%25A7%2591%25E5%25AD%25A6%26g%3D000&link_type=text&ut=eyJwYWdlIjoidXJsIiwidHlwZSI6InRleHQiLCJjb2wiOjF9" target="_blank" rel="nofollow sponsored noopener" style="word-wrap:break-word;">『立地の科学 購買行動を数値化する出店戦略』</a><br>ディー・アイ・コンサルタンツ、榎本 篤史|楽天ブックスへ移動します'},
+];
+for (const el of document.querySelectorAll('.ads')) { const a = ADS.filter(x => x.place === el.dataset.place); if (a.length) { el.innerHTML = '<small>広告(PR)</small>' + a.map(x => x.html).join(''); el.hidden = false; } }
 
 // 計測はBizOrderの上だけ
 if (/(^|\.)bizorder\.jp$/.test(location.hostname)) {
   const id = 'G-ECQHBXRWXS'; window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
   const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id; document.head.appendChild(s); gtag('js', new Date()); gtag('config', id);
-  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[rel~="sponsored"]'); if (a) gtag('event', 'ad_click', { ad_name: a.dataset.ad || '', ad_place: 'shoken', transport_type: 'beacon' }); }, true);
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[rel~="sponsored"]'); if (a) gtag('event', 'ad_click', { ad_name: a.dataset.ad || a.textContent.trim().slice(0, 40), ad_place: 'shoken', transport_type: 'beacon' }); }, true);
 }
 $('sis').insertAdjacentHTML('beforeend', [['BizOrder', '業界に合わせたビジネスニュース', 'https://bizorder.jp/'], ['BizFresh', '外食・小売・食品のニュース', 'https://bizorder.jp/fresh/'], ['ニュース用語図解', 'ニュースに出る言葉を、1日5問で', 'https://bizorder.jp/kotoba/'], ['BizOrder用語図解', 'フレームワークから会計・IT・心理まで500語', 'https://bizorder.jp/yougo/'], ['社会人MBA比較', 'MBA・ビジネススクールの学費・入試・講師', 'https://bizorder.jp/mba/'], ['教養図解', '歴史・思想・ことばを1日1話', 'https://bizorder.jp/kyoyo/'], ['運営者のnote', 'AIと一緒にアプリを作る記録', 'https://note.com/yamasan_2013']].map(s => `<a href="${s[2]}" target="_blank" rel="noopener"><b>${s[0]}</b><span>${s[1]}</span><span>›</span></a>`).join(''));
 
