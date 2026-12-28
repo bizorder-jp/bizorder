@@ -163,7 +163,7 @@ a{color:var(--navy)}
 .ry{font-size:13.5px;line-height:1.7;border:1px solid var(--navy);border-radius:10px;padding:8px 12px;margin:6px 0 8px;overflow-wrap:anywhere}.ry b{display:block;color:var(--navy);font-size:12px}
 .kwl{border-top:1px solid var(--line)}.kwr{display:flex;align-items:center;gap:10px;width:100%;padding:10px 2px;background:#fff;border:0;border-bottom:1px solid var(--line);text-decoration:none;text-align:left;color:var(--ink);font-size:13px;line-height:1.5}
 .kwr b{flex:0 0 34%;color:var(--navy);overflow-wrap:anywhere}.kwr span{flex:1}.kwr small{display:block;font-size:12px;color:var(--sub);margin-top:2px}.kwr i{font-style:normal;color:var(--navy);font-weight:700}
-.adc{display:flex;gap:10px;align-items:center;text-align:left;padding:12px 14px;margin-top:12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);text-decoration:none}.adc .pr{flex:none;font-size:11px;font-weight:700;color:#666;border:1px solid #bbb;border-radius:4px;padding:1px 5px}.adc b{display:block;font-size:14px}.adc small{display:block;color:var(--sub);font-size:12px;margin-top:2px;line-height:1.5}.adc .go{margin-left:auto;flex:none;color:var(--navy);font-weight:700;font-size:13px}
+.adc{display:flex;gap:10px;align-items:center;text-align:left;padding:12px 14px;margin-top:12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);text-decoration:none}.adc .pr{flex:none;font-size:11px;font-weight:700;color:#666;border:1px solid #bbb;border-radius:4px;padding:1px 5px}.adc b{display:block;font-size:14px}.adc small{display:block;color:var(--sub);font-size:12px;margin-top:2px;line-height:1.5}.adc a{display:inline-block;padding:4px 0}.adc .go{margin-left:auto;flex:none;color:var(--navy);font-weight:700;font-size:13px}
 .sis{margin-top:20px}
 .stick{display:flex;gap:8px}.stick .ghost{flex:0 0 38%;border-radius:10px}.stick .big{flex:1}
 button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #6f8fc2;outline-offset:2px}
@@ -173,7 +173,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #6f8
 <script>
 (function(){if(window.gtag)return;var id='G-ECQHBXRWXS';window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
   var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.appendChild(s);gtag('js',new Date());gtag('config',id);
-  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[rel~="sponsored"]');if(a)gtag('event','ad_click',{ad_name:a.dataset.ad||'',ad_place:location.pathname.split('/')[1]||'page',transport_type:'beacon'})},true)})();
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[rel~="sponsored"]');if(a)gtag('event','ad_click',{ad_name:a.dataset.ad||a.textContent.trim().slice(0,40),ad_place:location.pathname.split('/')[1]||'page',transport_type:'beacon'})},true)})();
 </script>
 <script src="/top-edge.js" defer></script></head>
 <body>
@@ -379,7 +379,8 @@ function openCard(id){
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){const m=[...document.querySelectorAll(".modal")].pop();if(m)m.remove()}});
 // 本の紹介。提携リンクのときだけPRを出す。結果画面に1つと、合うカードに1つだけ
-function bookHTML(t,place){const b=BOOKS[t];if(!b)return "";const ad=/a8\.net|moshimo\.com|hb\.afl\.rakuten/.test(b[2]);return `<a class="adc" href="${esc(b[2])}" target="_blank" rel="nofollow ${ad?"sponsored ":""}noopener" data-ad="${esc(b[0])}" data-place="${place}">${ad?'<span class="pr">PR</span>':""}<span><b>『${esc(b[0])}』</b><small>${esc(b[1])}|楽天ブックスで見る</small></span><span class="go">見る ›</span></a>`}
+// 楽天アフィリエイトのタグは、規約で属性の追加・変更が禁止。中の文字だけ変えてよい
+function bookHTML(t,place){const b=BOOKS[t];if(!b)return "";const ad=/a8\.net|hb\.afl\.rakuten/.test(b[2]);return `<div class="adc" data-place="${place}">${ad?'<span class="pr">PR</span>':""}<span><b><a href="${b[2]}" target="_blank" ${ad?'rel="nofollow sponsored noopener" style="word-wrap:break-word;"':'rel="nofollow noopener"'}>『${esc(b[0])}』</a></b><small>${esc(b[1])}|楽天ブックスへ移動します</small></span></div>`}
 function resultBook(){ // 解いた5問の言葉に合う本→なければ、いちばん多い分野の本
   const qs=quiz||[],hit=qs.find(q=>q.w.bk);if(hit)return bookHTML(hit.w.bk[0],"yougo_result");
   const n={};qs.forEach(q=>n[q.w.cat]=(n[q.w.cat]||0)+1);const c=mode==="free"&&fCat!=="all"?fCat:Object.keys(n).sort((a,b)=>n[b]-n[a])[0];return bookHTML(BOOKC[c],"yougo_result")}
@@ -472,7 +473,7 @@ function render(){
     document.querySelectorAll(".result-cards .card").forEach((el,i)=>el.style.animationDelay=(i*.15)+"s");
   }
   if(view==="home")A.insertAdjacentHTML("beforeend",installHTML()+sisterHTML());
-  if(view!=="quiz")A.insertAdjacentHTML("beforeend",'<div class="foot"><a href="https://bizorder.jp/about.html" target="_blank" rel="noopener">運営者</a> ・ <a href="https://bizorder.jp/about.html" target="_blank" rel="noopener">プライバシーポリシー</a> ・ <a href="https://bizorder.jp/about.html" target="_blank" rel="noopener">お問い合わせ</a><br>運営:BizOrder<br>図鑑の記録は、この端末の中だけに保存します。<br>本の紹介は、楽天ブックスへの通常のリンクです(広告ではありません)。<a href="https://bizorder.jp/about.html#ads" target="_blank" rel="noopener">広告について</a><br>本文の商品名・方法名は、各社・各権利者の商標または登録商標の場合があります。</div>');
+  if(view!=="quiz")A.insertAdjacentHTML("beforeend",'<div class="foot"><a href="https://bizorder.jp/about.html" target="_blank" rel="noopener">運営者</a> ・ <a href="https://bizorder.jp/about.html" target="_blank" rel="noopener">プライバシーポリシー</a> ・ <a href="https://bizorder.jp/about.html" target="_blank" rel="noopener">お問い合わせ</a><br>運営:BizOrder<br>図鑑の記録は、この端末の中だけに保存します。<br>本の紹介(PR)には、楽天アフィリエイトの広告を利用しています。<a href="https://bizorder.jp/about.html#ads" target="_blank" rel="noopener">広告について</a><br>本文の商品名・方法名は、各社・各権利者の商標または登録商標の場合があります。</div>');
   window.scrollTo(0,0);
 }
 function quitQuiz(){view="home";quiz=null;render()}

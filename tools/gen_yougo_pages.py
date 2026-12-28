@@ -20,14 +20,16 @@ T=json.load(open('yougo/terms.json',encoding='utf8'))
 D=json.load(open('yougo/detail.json',encoding='utf8'))
 DT,BK,BC=D['t'],D['b'],D['c']
 NM={t['id']:t['name'] for t in T}
-EXTRA='.qz{border:1px solid #e5e7eb;border-radius:14px;padding:12px 16px;margin:12px 0}.qz b{display:block;margin-bottom:6px}.qz button{display:block;width:100%;text-align:left;font:inherit;font-size:16px;padding:10px 12px;margin:6px 0;border:1px solid #cbd2e0;border-radius:10px;background:#fff}.qz button.ok{background:#e7f6ec;border-color:#2f7d4a}.qz button.ng{background:#fdecec;border-color:#b4232a}.qz .rs{font-size:14px;color:#4a5670;margin:6px 0 0}.adc{display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit;border:1px solid #e5e7eb;border-radius:12px;padding:12px 14px;margin:10px 0}.adc b{display:block;color:#24365e}.adc small{color:#6b7280}.adc .go{margin-left:auto;color:#24365e;font-weight:700}'
+EXTRA='.qz{border:1px solid #e5e7eb;border-radius:14px;padding:12px 16px;margin:12px 0}.qz b{display:block;margin-bottom:6px}.qz button{display:block;width:100%;text-align:left;font:inherit;font-size:16px;padding:10px 12px;margin:6px 0;border:1px solid #cbd2e0;border-radius:10px;background:#fff}.qz button.ok{background:#e7f6ec;border-color:#2f7d4a}.qz button.ng{background:#fdecec;border-color:#b4232a}.qz .rs{font-size:14px;color:#4a5670;margin:6px 0 0}.adc{display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit;border:1px solid #e5e7eb;border-radius:12px;padding:12px 14px;margin:10px 0}.adc b{display:block;color:#24365e}.adc small{color:#6b7280}.adc a{display:inline-block;padding:4px 0}.adc .go{margin-left:auto;color:#24365e;font-weight:700}'
 JS='<script>document.querySelectorAll(".qz").forEach(function(q){var a=+q.dataset.a;q.querySelectorAll("button").forEach(function(b,i){b.onclick=function(){if(q.dataset.done)return;q.dataset.done=1;b.classList.add(i===a?"ok":"ng");q.querySelectorAll("button")[a].classList.add("ok");q.querySelector(".rs").hidden=false}})})</script>'
 def book(t):
     b=BK.get(t)
     if not b:return ''
-    ad=re.search(r'a8\.net|moshimo\.com|hb\.afl\.rakuten',b[2])  # 提携リンクのときだけPRを出す
-    sp='sponsored ' if ad else '';pr='<span class="pr">PR</span>' if ad else ''
-    return f'<a class="adc" href="{E(b[2])}" target="_blank" rel="nofollow {sp}noopener" data-ad="{E(b[0])}" data-place="yougo_page">{pr}<span><b>『{E(b[0])}』</b><small>{E(b[1])}|楽天ブックスで見る</small></span><span class="go">見る ›</span></a>'
+    # 楽天アフィリエイトのタグは、規約で属性の追加・変更が禁止。中の文字だけ変えてよい
+    ad=re.search(r'a8\.net|hb\.afl\.rakuten',b[2])  # 提携リンクのときだけPRを出す
+    at='rel="nofollow sponsored noopener" style="word-wrap:break-word;"' if ad else 'rel="nofollow noopener"'
+    pr='<span class="pr">PR</span>' if ad else ''
+    return f'<div class="adc">{pr}<span><b><a href="{b[2]}" target="_blank" {at}>『{E(b[0])}』</a></b><small>{E(b[1])}|楽天ブックスへ移動します</small></span></div>'
 def quiz(qs):
     h=''
     for qi,(q,ch,a,ex) in enumerate(qs):

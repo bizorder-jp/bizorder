@@ -4,7 +4,7 @@ if(navigator.standalone===true&&!document.querySelector('script[src="/top-edge.j
 /* アクセス解析(GA4・アプリと同じ測定ID)。用語・業界・フレームワークのページ用。すでに読み込み済みのページ(アプリ)では何もしない */
 (function(){if(window.gtag)return;var id='G-ECQHBXRWXS';window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
   var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.appendChild(s);gtag('js',new Date());gtag('config',id);
-  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[rel~="sponsored"]');if(a)gtag('event','ad_click',{ad_name:a.dataset.ad||'',ad_place:location.pathname.split('/')[1]||'page',transport_type:'beacon'})},true)})();
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[rel~="sponsored"]');if(a)gtag('event','ad_click',{ad_name:a.dataset.ad||a.textContent.trim().slice(0,40),ad_place:location.pathname.split('/')[1]||'page',transport_type:'beacon'})},true)})();
 (function(){
   var css='.shr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:28px 0 8px;padding-top:16px;border-top:1px solid #e5e7eb}'
   +'.shr b{font-size:14px;margin-right:4px}'
