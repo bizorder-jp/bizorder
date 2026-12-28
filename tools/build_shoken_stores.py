@@ -156,10 +156,10 @@ def tidy(keep):   # 食品営業の届出を使うチェーンの仕上げ:店�
     print('仕上げ 店ではない登録', len(ng), ng, '/同じ店の二重', len(dup), dup)
     return rest
 
-def fix(keep):   # 当サイトで確かめた開店・閉店(tools/shoken_stores_fix.json)を足し引きする
+def fix(keep):   # 当サイトで確かめた開店・閉店(tools/shoken_stores_fix.json)を足し引きする。del の x=1 は、店名がまったく同じ店だけを消す(「イオン」だけの登録など)
     F = json.load(open(os.path.join(os.path.dirname(__file__), 'shoken_stores_fix.json')))
     for x in F['del']:
-        n = len(keep); keep = [s for s in keep if not (x['n'] in s[1] and far(s[2], s[3], x['la'], x['lo']) < 150)]
+        n = len(keep); keep = [s for s in keep if not ((x['n'] == s[1] if x.get('x') else x['n'] in s[1]) and far(s[2], s[3], x['la'], x['lo']) < 150)]
         print('直し・消す', x['n'], n - len(keep), '店')
     for x in F['add']:
         c = chain(x['n']); q = [s for s in keep if s[0] == x['k'] and far(s[2], s[3], x['la'], x['lo']) < 120 and (s[1] == x['n'] or (s[4] == c and not (s[1].endswith('店') and s[1] != x['n'])))]
