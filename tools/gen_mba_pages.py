@@ -240,6 +240,18 @@ BAI = [
  ('chuo','戦略経営研究科(9月入学)','2026年9月',40,21,'中央大学 過年度入試データ','https://www.chuo-u.ac.jp/academics/pro_graduateschool/business/mba_admission/',1),
  ('kwansei','企業経営戦略コース(春1次・春2次・秋の合計)','2026年4月・9月',112,84,'関西学院大学 入試情報','https://iba.kwansei.ac.jp/admission/',1),
 ]
+# 年度ごとの推移(大学のページで3年度分そろう学校だけ)。(slug, コース, {年度:(志願者, 合格者)}, 出典名, 出典URL)。2026年度の数字は BAI と同じにする
+BAI_Y = [
+ ('hub','経営管理プログラム(夜間)',{2026:(408,67),2025:(338,63),2024:(363,65)},'合格実績','https://www.sba.hub.hit-u.ac.jp/admission/results/'),
+ ('hub','経営分析プログラム(全日制)',{2026:(96,43),2025:(116,51),2024:(142,52)},'合格実績','https://www.sba.hub.hit-u.ac.jp/admission/results/'),
+ ('tsukuba','経営学学位プログラム(博士前期・夜間)',{2026:(134,35),2025:(97,36),2024:(109,36)},'東京キャンパス案内','https://www.office.otsuka.tsukuba.ac.jp/wp/wp-content/uploads/2026/05/2026Tsukuba-tokyo.pdf'),
+ ('tsukuba','国際経営プロフェッショナル専攻(英語)',{2026:(132,36),2025:(114,36),2024:(67,37)},'東京キャンパス案内','https://www.office.otsuka.tsukuba.ac.jp/wp/wp-content/uploads/2026/05/2026Tsukuba-tokyo.pdf'),
+ ('kobe','社会人MBA(土曜中心)',{2026:(234,73),2025:(243,71),2024:(176,72)},'入学生情報','https://mba.kobe-u.ac.jp/exam_information/report/'),
+ ('chuo','戦略経営研究科(4月入学)',{2026:(141,69),2025:(148,70),2024:(96,73)},'過年度入試データ','https://www.chuo-u.ac.jp/academics/pro_graduateschool/business/mba_admission/'),
+ ('chuo','戦略経営研究科(9月入学)',{2026:(40,21),2025:(37,24),2024:(38,28)},'過年度入試データ','https://www.chuo-u.ac.jp/academics/pro_graduateschool/business/mba_admission/'),
+ ('kwansei','企業経営戦略コース(春1次・春2次・秋の合計)',{2026:(112,84),2025:(132,92),2024:(137,98)},'入試情報','https://iba.kwansei.ac.jp/admission/'),
+]
+for y_ in BAI_Y: assert any(r[0]==y_[0] and r[1]==y_[1] and (r[3],r[4])==y_[2][2026] for r in BAI), y_[:2]
 BY = {s['slug']: s for s in S}
 BAI.sort(key=lambda r: -r[3]/r[4])
 b_h1 = '国内MBAの倍率一覧'
@@ -249,6 +261,12 @@ b_title = ttl(f'国内MBAの倍率一覧【2026年度入学】志願者数・合
 b_desc = f'国内MBA{b_n}校{len(BAI)}コースの倍率を、志願者数と合格者数から計算して高い順に並べました(2026年度入学)。いちばん高いのは京都大学の一般選抜で8.0倍、一橋の夜間は6.1倍、早稲田の夜間主は3.8倍です。'
 b_row = lambda r: (f'<tr><td><a href="/{DIR}/s/{r[0]}.html"><b>{e(BY[r[0]]["n"])}</b></a><br><small>{e(r[1])}</small></td><td data-l="倍率"><b>{r[3]/r[4]:.1f}倍</b></td><td data-l="志願者">{r[3]}人</td><td data-l="合格者">{r[4]}人</td>'
                    f'<td data-l="入学">{r[2]}</td><td data-l="出典"><a href="{r[6]}" target="_blank" rel="noopener">{e(r[5])}</a>{"" if r[7] else "※"}</td></tr>')
+y_cell = lambda y, v: f'<td data-l="{y}年度"><b>{v[0]/v[1]:.1f}倍</b><br><small>{v[0]}人→{v[1]}人</small></td>'
+y_row = lambda r: (f'<tr><td><a href="/{DIR}/s/{r[0]}.html"><b>{e(BY[r[0]]["n"])}</b></a><br><small>{e(r[1])}</small></td>' + ''.join(y_cell(y, r[2][y]) for y in (2026,2025,2024))
+                   + f'<td data-l="出典"><a href="{r[4]}" target="_blank" rel="noopener">{e(r[3])}</a></td></tr>')
+b_year = (f'<section class="box" id="year"><h2 class="bh">年度ごとの倍率(3年分)</h2><p>大学のサイトで3年度分の数字がそろう{len({r[0] for r in BAI_Y})}校{len(BAI_Y)}コースです。小さい字は「志願者→合格者」の人数です。</p>'
+  '<div style="overflow-x:auto"><table class="cost bai"><thead><tr><th>学校・コース</th><th>2026年度</th><th>2025年度</th><th>2024年度</th><th>出典</th></tr></thead><tbody>' + ''.join(map(y_row, BAI_Y)) + '</tbody></table></div>'
+  '<p class="src" style="margin:10px 0 0">年度は入学した年度です。関西学院は、大学の表にある3回分の入試を合計しました。志願者が少ないコースは、数人の違いで倍率が大きく動きます。</p></section>')
 b_rest = [s for s in S if s['t'] == 'MBA' and s['slug'] not in {r[0] for r in BAI}]
 FAQ_B = [('倍率はどう計算していますか?', '志願者数÷合格者数です。どの学校も同じ計算にそろえました。大学や予備校の記事が「受験者数÷合格者数」で出している倍率とは、少し違うことがあります。'),
          ('倍率が低い学校は、入りやすいですか?', '倍率だけでは決まりません。実務経験の年数、筆記試験の有無、研究計画書の重さが学校で違うためです。出願の条件と選考の内容もあわせて見てください。'),
@@ -258,6 +276,7 @@ b_body = (f'<main class="wrap"><nav class="crumb"><a href="https://bizorder.jp/"
   f'<p class="lead">志願者数と合格者数がわかる{b_n}校{len(BAI)}コースを、倍率の高い順に並べました。倍率は、どれも「志願者数÷合格者数」で計算しています({UPD}時点)。</p>'
   f'<section class="box"><h2 class="bh">倍率の一覧(高い順)</h2><div style="overflow-x:auto"><table class="cost bai"><thead><tr><th>学校・コース</th><th>倍率</th><th>志願者</th><th>合格者</th><th>入学</th><th>出典</th></tr></thead><tbody>' + ''.join(map(b_row, BAI)) + '</tbody></table></div>'
   '<p class="src" style="margin:10px 0 0">※の学校は、大学のサイトで数字を確かめられず、受験情報サイト2つ以上で一致した数字です(リンク先は大学のサイト)。関西学院は、大学の表にある3回分の入試を合計しました。学校ごとの選考方法が違うため、倍率の順は難しさの順ではありません。</p></section>'
+  + b_year +
   f'<section class="box"><h2 class="bh">ここに載せていない学校</h2><p>次の{len(b_rest)}校は、2026年度入学の志願者数と合格者数を確かめられていません。推定の数字は載せていません。</p><ul class="links">' + ''.join(f'<li><a href="/{DIR}/s/{s["slug"]}.html">{e(s["n"])}</a></li>' for s in b_rest) + '</ul></section>'
   '<section class="box"><h2 class="bh">倍率の見方</h2>' + ''.join(f'<h3 style="margin-top:12px">{e(q)}</h3><p>{e(a)}</p>' for q, a in FAQ_B) + '</section>'
   f'<section class="box"><h2 class="bh">ほかの条件で探す</h2><ul class="links"><li><a href="/{DIR}/">社会人MBA比較のトップ</a></li><li><a href="/{DIR}/c/cheap.html">学費が安い</a></li><li><a href="/{DIR}/c/yakan.html">夜間で通える</a></li><li><a href="/{DIR}/c/donichi.html">土日で通える</a></li><li><a href="/{DIR}/c/">条件の一覧</a></li></ul></section></div></main>')
