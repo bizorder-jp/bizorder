@@ -25,9 +25,11 @@ JS='<script>document.querySelectorAll(".qz").forEach(function(q){var a=+q.datase
 def book(t):
     b=BK.get(t)
     if not b:return ''
-    ad=re.search(r'a8\.net|moshimo\.com|hb\.afl\.rakuten',b[2])  # 提携リンクのときだけPRを出す
-    sp='sponsored ' if ad else '';pr='<span class="pr">PR</span>' if ad else ''
-    return f'<a class="adc" href="{E(b[2])}" target="_blank" rel="nofollow {sp}noopener" data-ad="{E(b[0])}" data-place="yougo_page">{pr}<span><b>『{E(b[0])}』</b><small>{E(b[1])}|楽天ブックスで見る</small></span><span class="go">見る ›</span></a>'
+    # 楽天アフィリエイトのタグは、規約で属性の追加・変更が禁止。中の文字だけ変えてよい
+    ad=re.search(r'a8\.net|hb\.afl\.rakuten',b[2])  # 提携リンクのときだけPRを出す
+    at='rel="nofollow sponsored noopener" style="word-wrap:break-word;"' if ad else 'rel="nofollow noopener"'
+    pr='<span class="pr">PR</span>' if ad else ''
+    return f'<div class="adc">{pr}<span><b><a href="{b[2]}" target="_blank" {at}>『{E(b[0])}』</a></b><small>{E(b[1])}|楽天ブックスへ移動します</small></span></div>'
 def quiz(qs):
     h=''
     for qi,(q,ch,a,ex) in enumerate(qs):
