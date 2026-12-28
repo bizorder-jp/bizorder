@@ -45,8 +45,10 @@ const lastDay = () => D.offers.reduce((m, o) => o[2] > m ? o[2] : m, ''), tax = 
 const unitOf = o => o[8] === 'g' || o[8] === 'ml' ? ['100' + o[8], o[9] / o[7] * 100] : o[8] === '袋' || o[8] === 'パック' || o[8] === '束' ? [null, o[9]] : ['1' + o[8], o[9] / o[7]];
 const on = o => S.day === 'all' || (o[1] <= S.day && o[2] >= S.day);
 const favTop = L => [...L].sort((x, y) => S.fc.includes(y.name) - S.fc.includes(x.name));
-// 近所のチェーンを近い順に。円の外から足した分は out=true
-const uniq = L => [...new Set(L.map(q => q.c).filter(Boolean))], around = () => { const a = uniq(near); return [...a, ...uniq(ext).filter(c => !a.includes(c)).slice(0, Math.max(0, MINC - a.length))]; };
+// 選んだ日の価格があるか
+const has = c => D.offers.some(o => o[0] === c.id && on(o));
+// 近所のチェーンを近い順に。円の外から足した分は out=true。足すときは、選んだ日の価格があるチェーンを先に
+const uniq = L => [...new Set(L.map(q => q.c).filter(Boolean))], around = () => { const a = uniq(near), e = uniq(ext).filter(c => !a.includes(c)); return [...a, ...[...e.filter(has), ...e.filter(c => !has(c))].slice(0, Math.max(0, MINC - a.filter(has).length))]; };
 const dist = d => d < 1000 ? n0(Math.round(d / 10) * 10) + 'm' : (d / 1000).toFixed(1) + 'km', nearest = c => near.find(q => q.c === c) || ext.find(q => q.c === c);
 // 自分で価格を足した店は、近所になくても・チェーンを選んでいなくても、必ず表に出す(チラシのない店は先頭)
 const own = c => S.my.some(m => m.id === c.id), withOwn = L => [...D.chains.filter(c => c.my), ...L.filter(c => !c.my), ...D.chains.filter(c => !c.my && own(c) && !L.includes(c))];
@@ -168,7 +170,9 @@ function around2(P) {
     + (m.size ? `<p style="font-weight:700;margin-top:10px">価格をまだ載せていない近所のチェーン</p><p class="sub">押すと、いちばん近い店のチラシか公式ページが開きます</p><div class="chips nbl">${[...m].slice(0, 12).map(([n, q]) => `<a href="${E(flyerOf(q).u)}" target="_blank" rel="noopener">${E(n)} <small>${dist(q.d)}</small></a>`).join('')}</div>` : '');
 }
 function table(L, P) {
-  around2(P);
+  // 選んだ日の価格が0品のチェーンは、列を出さず、表の上で知らせる(全部0品・店を1つ選んだとき・自分で足した店は、そのまま)
+  const zero = S.mode === 'area' && !pick && P.some(has) ? P.filter(c => !has(c) && !own(c) && !c.my) : []; P = P.filter(c => !zero.includes(c));
+  around2(P); if (zero.length) $('nb').insertAdjacentHTML('afterbegin', `<p class="sub">${zero.map(c => out(c, E(c.name))).join('・')}は、${S.day === 'all' ? '登録した価格' : day(S.day) + 'の価格'}がまだないため、表に出していません。店名を押すとチラシが開きます</p>`);
   const cs = new Set(L.map(o => o[3])); if (S.cat && !cs.has(S.cat)) S.cat = '';
   $('cat').innerHTML = `<button type="button" data-k="" aria-pressed="${!S.cat}">すべて</button>` + D.cats.map(c => `<button type="button" data-k="${c[0]}" aria-pressed="${S.cat === c[0]}"${cs.has(c[0]) ? '' : ' disabled style="opacity:.45"'}>${c[1]}</button>`).join(''); $('cmp').checked = S.cmp;
   if (!P.length) { $('tb').innerHTML = `<p class="emp">${S.mode === 'area' ? 'この商圏には、価格を登録した店がまだありません。半径を広げるか、「チェーンで見る」を使ってください。' : '価格を登録したチェーンを選ぶと、ここに一覧が出ます。'}</p>`; return; }
