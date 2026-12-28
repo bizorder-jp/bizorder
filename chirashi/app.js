@@ -26,7 +26,7 @@ const kanto = (la, lo) => { const p = +cityOf(la, lo)[0].slice(0, 2); return p >
 const sload = m => chunk[m] || (chunk[m] = SIX.f.includes(m) ? J(`${SK}s/${m}.json`).catch(e => { delete chunk[m]; throw e; }) : Promise.resolve([]));
 // 店ごとの対象:only があるチェーンは、チラシに店名が載っている店だけに価格を付ける
 const chainOf = (n, pf) => D.chains.find(c => c.rx.test(n) && c.pref.includes(pf) && (!c.ox || c.ox.test(nz(n))));
-const official = n => LNK.find(l => l.rx.test(n)), big = n => CHN.some(c => n.normalize('NFKC').startsWith(c[0])) || /^(TRIAL|ロ[ヂジ]ャース)/.test(n.normalize('NFKC')) || !!official(n);
+const official = n => LNK.find(l => l.rx.test(n)), big = n => CHN.some(c => n.normalize('NFKC').startsWith(c[0])) || /^(TRIAL|ロ[ヂジ]ャース|ヤオハン|ヨーク(?!ベニマル)|YORK ?(FOODS|MART))/.test(n.normalize('NFKC')) || !!official(n);
 // 名前のない店に、公式の位置(200m以内)から店名を付ける
 const named = (n, la, lo) => { const h = (D.names || []).find(x => x[0] === n && Math.hypot((x[1] - la) * 110950, (x[2] - lo) * 90500) < 250); return h ? h[3] : n; };
 // 円の中で価格を比べられるチェーンが3つより少ないときは、10kmまで近い順に足す(1つだけでは比べられないため)
