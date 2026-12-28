@@ -48,6 +48,7 @@ def ad(place,mark):
 ADN_T='<p class="adn">このページには広告(PR)があります</p>';ADN=ADN_T if ADS_ON else ''
 NOTE_AD='広告の有無で、価格の並び順は変えません。' if ADS_ON else ''
 GA="<script>if(/(^|\\.)bizorder\\.jp$/.test(location.hostname)){window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id=G-ECQHBXRWXS';document.head.appendChild(s);gtag('js',new Date());gtag('config','G-ECQHBXRWXS');document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[target=_blank]');if(!a)return;if(/(^| )sponsored( |$)/.test(a.rel))gtag('event','ad_click',{ad_name:a.dataset.ad||'',ad_place:'chirashi',transport_type:'beacon'});else gtag('event','flyer_click',{link_domain:a.hostname,transport_type:'beacon'})},true)}</script>"
+EDGE='<script src="/top-edge.js" defer></script>' # iPhoneのホーム画面で上がぼやけるのを消す(/top-edge.js。2026-12-28)
 
 # ---------- 価格 ----------
 n0=lambda x:f'{round(x):,}'
@@ -110,7 +111,7 @@ MADE={u for u,_ in NAV+NAVP}
 STY='<style>*{box-sizing:border-box;margin:0}body{font:500 16px/1.7 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic UI",sans-serif;color:#26312b;background:#fff}main,header div{max-width:880px;margin:0 auto;padding:0 16px}header{background:#f3f7f2;border-bottom:1px solid #d3e0d4;padding:14px 0}a{color:#1f5a41}h1{font-size:26px;line-height:1.4;margin:24px 0 10px}h2{font-size:20px;margin:30px 0 8px}h3{font-size:17px;margin:20px 0 4px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:9px 6px;border-bottom:1px solid #e0e7e0;text-align:left;vertical-align:top}td.p{text-align:right;white-space:nowrap}td.p b{font-size:20px;color:#c23a22}small{color:#5d675f;font-size:13px;display:block}.b{display:inline-block;background:#1f5a41;color:#fff;text-decoration:none;border-radius:8px;padding:10px 18px;margin:12px 8px 0 0;font-weight:700}ul{padding-left:1.2em}.bc{font-size:13px;color:#5d675f;margin-top:12px}.toc a{display:inline-block;padding:6px 10px 6px 0}footer{margin:36px 0;font-size:14px;color:#5d675f}</style>'
 def page(f,title,h1,desc,body,idx=True):
     ld={'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':i+1,'name':n,'item':u} for i,(n,u) in enumerate([('BizOrder','https://bizorder.jp/'),('かごくらべ',B),(h1,B+f)])]}
-    s=f'''<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(title)}</title><meta name="description" content="{E(desc)}">{'' if idx else '<meta name="robots" content="noindex,follow">'}<link rel="canonical" href="{B}{f}"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:type" content="article"><meta property="og:site_name" content="かごくらべ"><meta property="og:url" content="{B}{f}"><meta property="og:image" content="{B}icon-512.png"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap"><script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script>{STY}{GA}</head><body><header><div><a href="./"><b>かごくらべ</b></a> 関東のスーパーのチラシ比較</div></header><main><p class="bc"><a href="https://bizorder.jp/">BizOrder</a> › <a href="./">スーパーのチラシ比較</a> › {E(h1)}</p><h1>{E(h1)}</h1>{ADN}{body}{nav(f)}<footer><p>価格は、各社が公式サイトで公開しているチラシから、商品名・量・価格だけを書き出したものです(税別・税込を並べて表示)。店によって対象が違うことがあります。買い物の前に公式のチラシで確かめてください。</p><p>価格を載せているスーパー各社とは提携していません。このサイトは各社の公式サイトではありません。{NOTE_AD}</p><p><a href="./">かごくらべ</a> / <a href="https://bizorder.jp/">BizOrder</a> / <a href="https://bizorder.jp/about.html">運営者・お問い合わせ</a></p></footer></main></body></html>'''
+    s=f'''<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(title)}</title><meta name="description" content="{E(desc)}">{'' if idx else '<meta name="robots" content="noindex,follow">'}<link rel="canonical" href="{B}{f}"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:type" content="article"><meta property="og:site_name" content="かごくらべ"><meta property="og:url" content="{B}{f}"><meta property="og:image" content="{B}icon-512.png"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap"><script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script>{STY}{GA}{EDGE}</head><body><header><div><a href="./"><b>かごくらべ</b></a> 関東のスーパーのチラシ比較</div></header><main><p class="bc"><a href="https://bizorder.jp/">BizOrder</a> › <a href="./">スーパーのチラシ比較</a> › {E(h1)}</p><h1>{E(h1)}</h1>{ADN}{body}{nav(f)}<footer><p>価格は、各社が公式サイトで公開しているチラシから、商品名・量・価格だけを書き出したものです(税別・税込を並べて表示)。店によって対象が違うことがあります。買い物の前に公式のチラシで確かめてください。</p><p>価格を載せているスーパー各社とは提携していません。このサイトは各社の公式サイトではありません。{NOTE_AD}</p><p><a href="./">かごくらべ</a> / <a href="https://bizorder.jp/">BizOrder</a> / <a href="https://bizorder.jp/about.html">運営者・お問い合わせ</a></p></footer></main></body></html>'''
     open(R+f,'w',encoding='utf8').write(s)
 GO='<a class="b" href="./">郵便番号を入れて、近くの店で比べる</a>'
 UP=f'{TD.month}/{TD.day}'
@@ -224,6 +225,7 @@ def patch():
     if not ADS_ON: s=s.replace(ADN_T,'').replace(AD_LI,'')
     elif ADN not in s: s=s.replace('<a class="jump" href="#official">',ADN+'<a class="jump" href="#official">',1)
     if "'ad_click'" not in s: s=s.replace("if(a)gtag('event','flyer_click'","if(a&&/(^| )sponsored( |$)/.test(a.rel))gtag('event','ad_click',{ad_name:a.dataset.ad||'',ad_place:'chirashi',transport_type:'beacon'});else if(a)gtag('event','flyer_click'",1)
+    if 'top-edge.js' not in s: s=s.replace('</head>',EDGE+'</head>',1)
     if s!=S0: open(R+'index.html','w',encoding='utf8').write(s)
     for f in list(PAGE.values())+['shun.html']:
         if not os.path.exists(R+f): continue
@@ -235,6 +237,7 @@ def patch():
         if ADS_ON: s=s[:i]+ad('top1','ad1')+'\n'+s[i:]
         s=s.replace('</h1>','</h1>'+ADN,1)
         if 'googletagmanager' not in s: s=s.replace('</head>',GA+'</head>',1)
+        if 'top-edge.js' not in s: s=s.replace('</head>',EDGE+'</head>',1)
         for n in [n for n,u in PAGE.items() if u==f]: s=old_page(s,n)
         s=s.replace('ですです。','です。')
         if s!=a: open(R+f,'w',encoding='utf8').write(s)

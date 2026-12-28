@@ -29,6 +29,7 @@ GA_JS = ("<script>(function(){if(window.gtag)return;var id='"+GA+"';window.dataL
  "var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.appendChild(s);gtag('js',new Date());gtag('config',id);"
  "document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[rel~=\"sponsored\"]');if(a)gtag('event','ad_click',{ad_name:a.dataset.ad||'',ad_place:'"+DIR+"',transport_type:'beacon'})},true)})();</script>")
 
+GA_JS += '<script src="/top-edge.js" defer></script>'  # iPhoneのホーム画面で上がぼやけるのを消す(/top-edge.js。2026-12-28)
 e = lambda s: html.escape(str(s), quote=True)
 def jld(o): return '<script type="application/ld+json">'+json.dumps(o, ensure_ascii=False)+'</script>'
 def crumbs(items):  # [(name,url)]

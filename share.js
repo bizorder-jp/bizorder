@@ -1,3 +1,5 @@
+/* iPhoneのホーム画面で上がぼやけるのを消す(中身は /top-edge.js) */
+if(navigator.standalone===true&&!document.querySelector('script[src="/top-edge.js"]')){(function(){var s=document.createElement('script');s.src='/top-edge.js';document.head.appendChild(s)})()}
 /* 共有ボタン(2026-12-13 運営指示)。押した人だけが共有する。共有ボタンには外部の計測タグを使わない */
 /* アクセス解析(GA4・アプリと同じ測定ID)。用語・業界・フレームワークのページ用。すでに読み込み済みのページ(アプリ)では何もしない */
 (function(){if(window.gtag)return;var id='G-ECQHBXRWXS';window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
