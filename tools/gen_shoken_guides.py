@@ -6,7 +6,7 @@ os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 E=html.escape;B='https://bizorder.jp';D='2026-12-26'
 CSS=''':root{color-scheme:light;--ink:#1a2238;--navy:#24365e;--sub:#5d6575;--line:#e5e7eb;--red:#8f2a2a;--paper:#f3f5fa;--serif:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-padding-top:12px}body{margin:0;background:#fff;color:var(--ink);font:16px/1.85 system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",sans-serif}main{max-width:720px;margin:0 auto;padding:16px 16px 56px}a{color:var(--navy)}h1,h2{font-family:var(--serif);line-height:1.45}h1{font-size:27px;margin:12px 0 4px}h2{font-size:22px;margin:44px 0 12px;padding-bottom:6px;border-bottom:3px double var(--navy)}h3{font-size:17px;margin:26px 0 6px}p{margin:0 0 14px}ul,ol{margin:0 0 16px;padding-left:1.4em}li{margin:6px 0}.bc,.up,.src{font-size:13px;color:var(--sub)}.toc{background:var(--paper);border-radius:10px;padding:14px 18px;margin:20px 0}.toc ol{margin:4px 0 0}.cta a{display:block;background:var(--navy);color:#fff;text-align:center;text-decoration:none;font-weight:700;padding:14px 12px;border-radius:10px}.tw{overflow-x:auto;margin:0 0 16px}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.6}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--paper)}td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.fx{background:var(--paper);border-radius:10px;padding:12px 14px;font-weight:700}.calc{border:1px solid var(--navy);border-radius:10px;padding:14px 16px;margin:0 0 18px}.calc label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0;font-size:15px}.calc input{width:130px;height:44px;border:1px solid var(--navy);border-radius:8px;padding:0 10px;font-size:16px;text-align:right}.calc output{display:block;font-weight:700;font-size:19px;color:var(--red);margin-top:8px}.ck{list-style:none;padding:0}.ck label{display:flex;gap:10px;align-items:flex-start;padding:6px 0}.ck input{width:20px;height:20px;margin-top:5px;flex:none}.gl a{display:block;padding:10px 0;border-bottom:1px solid var(--line)}@media print{.cta,.toc,.gl,.np{display:none}}'''
-NAV=[('guide','商圏分析とは?やり方を5つの手順で解説'),('range','商圏とは?範囲の決め方と業態別の目安'),('population','商圏人口の調べ方(無料)'),('nippan','日販とは?計算方法と平均の目安'),('tools','無料の商圏分析ツールの選び方'),('checklist','出店の立地調査チェックリスト'),('huff','ハフモデルとは?計算式と計算機'),('station','駅別の商圏人口ランキング')]
+NAV=[('guide','商圏分析とは?やり方を5つの手順で解説'),('range','商圏とは?範囲の決め方と業態別の目安'),('population','商圏人口の調べ方(無料)'),('nippan','日販とは?計算方法と平均の目安'),('tools','無料の商圏分析ツールの選び方'),('checklist','出店の立地調査チェックリスト'),('huff','ハフモデルとは?計算式と計算機'),('station','駅別の商圏人口ランキング'),('gekisen','スーパー激戦区の駅ランキング')]
 SRC='総務省「令和7年国勢調査」「令和2年国勢調査」「家計調査」「2024年全国家計構造調査」、総務省・経済産業省「令和3年経済センサス‐活動調査」を加工して作成。国が作成・保証した数字ではありません。'
 CTA='<p class="cta"><a href="./">無料で商圏分析をする(商圏日販マップ)</a></p>\n'
 def rel(s): return '<h2>商圏分析の解説</h2><div class="gl">'+''.join(f'<a href="{k}.html">{E(t)}</a>' for k,t in NAV if k!=s)+'</div>\n<p class="src">関連:<a href="/fresh/t/store.html">出店・閉店のニュース</a> ・ <a href="/ind/ret.html">小売業界のニュース</a> ・ <a href="/fresh/">BizFresh(小売・外食・食品のニュース)</a> ・ <a href="/about.html">運営者情報・プライバシーポリシー</a></p>\n'
@@ -21,7 +21,7 @@ def page(s,t,d,body,faq=(),toc=(),js='',src=''):
 <style>{CSS}</style></head><body><main>
 <p class="bc"><a href="/">BizOrder</a> › <a href="./">商圏日販マップ</a> › {E(dict(NAV)[s])}</p>
 <h1>{E(t)}</h1>
-<p class="up">2026年12月26日 公開</p>
+<p class="up">{int(D[:4])}年{int(D[5:7])}月{int(D[8:])}日 公開</p>
 '''
     if toc: body=body.replace('[[TOC]]','<nav class="toc" aria-label="目次"><b>目次</b><ol>'+''.join(f'<li><a href="#{a}">{E(b)}</a></li>' for a,b in toc)+'</ol></nav>',1)
     if faq: body+='<h2 id="faq">よくある質問</h2>\n'+''.join(f'<h3>{E(q)}</h3><p>{a}</p>\n' for q,a in faq)
@@ -217,6 +217,42 @@ f'''<p><b>駅から半径1kmに住む人がいちばん多いのは{E(a[0][0])}�
 '''+CTA,
 [('載っていない駅の数字も見られますか?','見られます。<a href="./">商圏日販マップ</a>で駅の名前を入れてください。半径も変えられます。'),('駅の利用者の数とは違うのですか?','違います。乗り降りする人の数ではなく、駅の周りに住んでいる人、昼にいる人の数です。'),('この表を引用してもよいですか?','「商圏日販マップ by BizOrder」と、このページへのリンクを書いて引用できます。元のデータは国の統計です。')],
 [('how','計算の方法'),('pop','住んでいる人が多い駅'),('day','昼にいる人が多い駅'),('up','人口が増えた駅'),('food','食料品の支出が大きい駅'),('pref','都道府県別の上位3駅'),('read','使い方'),('faq','よくある質問')],src=SRC)
+# ---- スーパー激戦駅(1都3県)。データ=tools/shoken_gekisen.json(作り方は tools/calc_gekisen.py)
+GK=json.load(open('tools/shoken_gekisen.json',encoding='utf8'));gt=GK['top'];g1=gt[0]
+gp=lambda g:n(g['s'][7]/g['n'])
+def gl(g):
+    c={}
+    for d_,nm,b in g['l']:c[b]=c.get(b,0)+1
+    return '、'.join(E(k)+(f'({v}店)' if v>1 else '') for k,v in sorted(c.items(),key=lambda q:-q[1]))
+gr=lambda L:'<div class="tw"><table><thead><tr><th class="n">順位</th><th style="min-width:7.5em">駅</th><th class="n">1店あたり</th><th class="n">店の数</th></tr></thead><tbody>'+''.join(f'<tr><td class="n">{i+1}</td><td><a href="{sl(g["s"])}">{E(g["s"][0])}</a><br><small>{E(g["s"][2])}</small></td><td class="n"><b>{gp(g)}</b>世帯<br><small>全{n(g["s"][7])}</small></td><td class="n"><b>{g["n"]}</b>店'+(f'<br><small>小型{g["m"]}</small>' if g['m'] else '')+'</td></tr>' for i,g in enumerate(L))+'</tbody></table></div>\n'
+D0,D=D,'2026-12-29'
+page('gekisen','スーパー激戦区の駅ランキング|1都3県808駅を比較','東京・神奈川・埼玉・千葉の808駅で、駅から1km以内の世帯数をスーパーの店の数で割り、1店あたりの世帯が少ない順に並べました。1位は'+g1['s'][0]+'駅。店の内訳と都県別の上位3駅も載せています。',
+f'''<p><b>1都3県でいちばんのスーパー激戦区は、{E(g1['s'][0])}駅({E(g1['s'][2])})でした。</b>駅から1km以内に主なチェーンが{g1['n']}店あり、1店あたり約{gp(g1)}世帯です。808駅の真ん中の値は約{n(GK['med'])}世帯なので、{GK['med']/(g1['s'][7]/g1['n']):.1f}倍ほど店が混み合っています。</p>
+<p>駅の名前を押すと、その駅のまわりの店・人口・年齢を地図で見られます。</p>
+[[TOC]]
+<h2 id="rank">スーパー激戦区の駅 20</h2>
+<p>1店あたりの世帯数が少ないほど、激戦です。{GK['t'].replace('-','/')}時点の店のデータで計算しました。「全」は1km以内の世帯数、「小型」はそのうちのまいばすけっとの数です。</p>
+'''+gr(gt)+f'''<p class="src">1店の開店・閉店で順位は入れ替わります。たとえば{E(gt[1]['s'][0])}駅は、1店増えると{n(gt[1]['s'][7]/(gt[1]['n']+1))}世帯、1店減ると{n(gt[1]['s'][7]/(gt[1]['n']-1))}世帯になります。2位から下の細かい差には、意味がないと考えてください。</p>
+<h2 id="shops">上位10駅にあるチェーン</h2>
+<div class="tw"><table><thead><tr><th style="min-width:6.5em">駅</th><th>1km以内の店</th></tr></thead><tbody>'''+''.join(f'<tr><td>{E(g["s"][0])}<br><small>{g["n"]}店</small></td><td>{gl(g)}</td></tr>' for g in gt[:10])+'''</tbody></table></div>
+<p>オリンピックは、ドン・キホーテの会社が買収し、「ロビン・フッド」などへ順に変わっています。今の店名や営業は、行く前に確かめてください。</p>
+<h2 id="read">激戦区の3つの型</h2>
+<ul><li><b>大型店が集まる駅</b>:センター南・新百合ヶ丘など。駅前の商業施設や大通り沿いに、大きなスーパーが並びます。住む世帯のわりに店が多く、離れた町から来るお客さまも見こんでいると考えられます</li><li><b>小型店が多い駅</b>:京急蒲田・大森海岸・黄金町など。まいばすけっとが10店以上あり、近さで選ばれる駅です</li><li><b>安さを売りにする店が並ぶ駅</b>:常盤平・春日部・北上尾など。ビッグ・エー、業務スーパー、ドン・キホーテなどがそろい、値段を比べやすい駅です</li></ul>
+<p>激戦区は、買う人には選べる店が多い町です。店を出す人には、値段や品ぞろえで違いを出さないと選ばれにくい町です。</p>
+<h2 id="count">店の数がいちばん多い駅 10</h2>
+<p>世帯数で割らず、1km以内の店の数だけで並べた表です。昼に人が集まる大きな駅も入れています。</p>
+<div class="tw"><table><thead><tr><th class="n">順位</th><th>駅</th><th class="n">店の数</th><th class="n">うち小型</th></tr></thead><tbody>'''+''.join(f'<tr><td class="n">{1+sum(h["n"]>g["n"] for h in GK["cnt"])}</td><td><a href="{sl(g["s"])}">{E(g["s"][0])}</a><br><small>{E(g["s"][1]+g["s"][2])}</small></td><td class="n"><b>{g["n"]}</b>店</td><td class="n">{g["m"]}店</td></tr>' for g in GK['cnt'])+'''</tbody></table></div>
+<h2 id="pref">都県別の上位3駅</h2>
+<div class="tw"><table><thead><tr><th>都県</th><th>駅と、1店あたりの世帯数</th></tr></thead><tbody>'''+''.join(f'<tr><td>{p}</td><td>'+'<br>'.join(f'<a href="{sl(g["s"])}">{E(g["s"][0])}</a> {gp(g)}世帯 <small>({E(g["s"][2])}・{g["n"]}店)</small>' for g in L)+'</td></tr>' for p,L in GK['pref'].items())+f'''</tbody></table></div>
+<h2 id="how">調べ方</h2>
+<ul><li><b>式</b>:駅から半径1kmの世帯数 ÷ 同じ円の中の店の数</li><li><b>駅</b>:1都3県で、1km以内に1万世帯以上が住む駅。昼の人口が夜の1.5倍をこえるオフィス街や繁華街の駅は、住む人の数では比べにくいため外しました。残りは{GK['nst']}駅です</li><li><b>店</b>:このあたりに10店以上あるスーパーとディスカウントストアの{GK['chains']}チェーン。食品を売るドン・キホーテなども入れました。コンビニ、ドラッグストア、個人の店、店の少ないチェーンは入れていません</li><li><b>世帯数</b>:2025年の国勢調査を、円に入る面積の割合で計算しました</li><li><b>半径を変えて確認</b>:800mで計算し直しても、上位1割に入る駅だけを載せました</li><li><b>近い駅</b>:1.5km以内に上の順位の駅があるときは省きました。センター北駅は、センター南駅と店が重なるため省いています</li></ul>
+<h3>この調査の限界</h3>
+<ul><li>店のデータには、抜けや、閉店した店が残っていることがあります。同じ店の二重の登録は除き、公式の一覧があるチェーンは突き合わせましたが、全部の店を現地で見たわけではありません</li><li>大きな店も小さな店も、1店と数えています</li><li>半径1kmは直線の距離です。川や線路は考えていません</li></ul>
+<p>数字の間違いや閉店に気づいたら、<a href="/about.html">お問い合わせ</a>から教えてください。確かめて直します。</p>
+'''+CTA,
+[('「スーパー激戦区」に決まった基準はありますか?','決まった基準はありません。このページでは、1店あたりの世帯数が少ない駅を激戦区としました。'),('住んでいる駅が載っていません','<a href="./">商圏日販マップ</a>で駅の名前を入れると、まわりのスーパーの数と、1店あたりの世帯数を見られます。地図は個人の店なども数えるため、このページの数字と少し違います。'),('この表を引用してもよいですか?','「商圏日販マップ by BizOrder」と、このページへのリンクを書いて引用できます。店の場所のデータは © OpenStreetMap contributors(ODbL)などを加工したものです。')],
+[('rank','激戦区の駅 20'),('shops','上位10駅にあるチェーン'),('read','激戦区の3つの型'),('count','店の数が多い駅 10'),('pref','都県別の上位3駅'),('how','調べ方と限界'),('faq','よくある質問')],src='店の場所=<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors(ODbL)</a>、All the Places、Overture Maps Foundation、各社の公式の店舗一覧など(くわしくは<a href="./#src">商圏日販マップの出典</a>)。世帯数=総務省「令和7年国勢調査」、昼の人口=「令和2年国勢調査」など。いずれも加工して作成。国が作成・保証した数字ではありません。')
+D=D0
 # ---- 商圏分析のやり方
 page('guide','商圏分析とは?やり方を5つの手順で解説(無料ツールつき)','商圏分析とは、店に来る人が住む範囲を決め、人口や支出、競合を調べて、売上の見込みや売り方を考えることです。やり方を5つの手順にまとめ、中野駅から半径1kmの計算例と、無料で使える地図ツールを紹介します。',
 '''<p><b>商圏分析とは、店に来る人が住んでいる範囲(商圏)を決め、その中の人口・支出・競合を調べて、売上の見込みや売り方を考えることです。</b>新しい店を出すときだけでなく、今ある店の品ぞろえや目標を見直すときにも使えます。</p>
