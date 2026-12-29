@@ -213,13 +213,13 @@ FWN={x['n']:i for i,x in enumerate(L['fw'])};FWLM={}
 for a in A:
     i=FWN.get(note(a).get('f'))
     if i is not None and note(a).get('a'): FWLM[i]=max(FWLM.get(i,'2026-12-26'),a[5])
-rows=[('/',LAST),('/fresh/',LAST),('/kotoba/',LAST),('/yougo/',LAST),('/shoken/','2026-12-26'),*[(f'/shoken/{x}','2026-12-26') for x in sorted(os.listdir('shoken')) if x.endswith('.html') and x!='index.html'],*TH_ROWS,('/kyoyo/','2026-12-26'),('/about.html','2026-12-06'),('/fw/','2026-12-28')]+[(f'/fw/{f}',FWLM.get(int(f[:-5]),'2026-12-26')) for f in fw]+urls
+rows=[('/',LAST),('/fresh/',LAST),('/kotoba/',LAST),('/yougo/',LAST),('/shoken/','2026-12-29'),*[(f'/shoken/{x}','2026-12-26') for x in sorted(os.listdir('shoken')) if x.endswith('.html') and x!='index.html'],*TH_ROWS,('/kyoyo/','2026-12-26'),('/about.html','2026-12-06'),('/fw/','2026-12-28')]+[(f'/fw/{f}',FWLM.get(int(f[:-5]),'2026-12-26')) for f in fw]+urls
 # /yougo/t/(1語1ページ。tools/gen_yougo_pages.py が作る)も、ファイルがあれば入れる。作り直しで翌朝に消えないように(2026-12-18 カルロス点検の必須)
 YG_LM='2026-12-19'  # tools/gen_yougo_pages.py の YG_LM と同じ日付
-if os.path.isdir('yougo/t'): rows+=[(f'/yougo/t/{n}.html',YG_LM) for n in sorted(int(f[:-5]) for f in os.listdir('yougo/t') if re.fullmatch(r'\d+\.html',f))]
+if os.path.isdir('yougo/t'): rows+=[(f'/yougo/t/{n}.html',YG_LM) for n in sorted(int(f[:-5]) for f in os.listdir('yougo/t') if re.fullmatch(r'\d+\.html',f)) if 'content="noindex' not in open(f'yougo/t/{n}.html',encoding='utf8').read(3000)] #yg
 # /mba/(社会人MBA比較。tools/gen_mba_pages.py が作る)も、ファイルがあれば入れる。作り直しで消えないように(2026-12-20 クロ)
 MBA_LM='2026-12-20'
-if os.path.isdir('mba'): rows+=[('/mba/',MBA_LM),('/mba/c/',MBA_LM)]+[(f'/mba/{d}/{x}',MBA_LM) for d in ('c','s','area') if os.path.isdir(f'mba/{d}') for x in sorted(os.listdir(f'mba/{d}')) if x.endswith('.html') and x!='index.html' and 'name="robots" content="noindex' not in open(f'mba/{d}/{x}',encoding='utf8').read()]
+if os.path.isdir('mba'): rows+=[('/mba/','2026-12-29'),('/mba/c/',MBA_LM)]+[(f'/mba/{d}/{x}',MBA_LM) for d in ('c','s','area') if os.path.isdir(f'mba/{d}') for x in sorted(os.listdir(f'mba/{d}')) if x.endswith('.html') and x!='index.html' and 'name="robots" content="noindex' not in open(f'mba/{d}/{x}',encoding='utf8').read()]
 # /chirashi/(かごくらべ)も、ファイルがあれば入れる。作り直しで消えないように。更新日は価格データの日付(2026-12-27 スミス)
 if os.path.isfile('chirashi/data/offers.json'):
     KG_LM=json.load(open('chirashi/data/offers.json',encoding='utf8'))['updated']

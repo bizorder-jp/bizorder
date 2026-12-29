@@ -40,7 +40,7 @@ for t in T:
     i=t['id'];d=DT.get(str(i),{});name=t['name'];p=f'/yougo/t/{i}.html'
     title=f'{name}とは?意味・例・確認クイズ | BizOrder用語図解'
     desc=f'{name}とは、{t["one"]}。身近な例・よくある誤解・確認クイズ付きでやさしく解説します。'
-    h=head(title,desc,p).replace('</style>',EXTRA+'</style>',1)
+    h=head(title,desc,p).replace('</style>',EXTRA+'</style>',1).replace('<meta name="description"','<meta name="robots" content="noindex,follow"><meta name="description"',1)  # 検索には出さない(2026-12-29。ページは今までどおり読める)
     h+=f'<a class="top" href="/yougo/">← BizOrder用語図解 トップへ</a>\n<p><span class="cat">{E(t["cat"])}</span></p><h1>{E(name)}とは</h1>\n'
     h+=f'<div class="one">{E(t["one"])}</div>\n'
     ps=d.get('d') or [t.get('e','')]
@@ -61,7 +61,7 @@ for t in T:
 # sitemap(入れ直し)
 s=open('sitemap.xml',encoding='utf8').read()
 s=re.sub(r'<url><loc>'+re.escape(BASE)+r'/yougo/t/\d+\.html</loc>.*?</url>\n?','',s)
-add=''.join(f'<url><loc>{BASE}/yougo/t/{t["id"]}.html</loc><lastmod>{YG_LM}</lastmod></url>\n' for t in sorted(T,key=lambda t:t['id']))
+add=''  # 検索に出さないので、sitemapにも入れない(2026-12-29)
 s=s.replace('</urlset>',add+'</urlset>')
 open('sitemap.xml','w',encoding='utf8').write(s)
 print('yougo pages',len(T))

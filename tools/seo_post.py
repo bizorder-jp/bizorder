@@ -21,8 +21,16 @@ for a in sorted(A,key=lambda a:a[5],reverse=True):
         v=ex.setdefault(o['f'],[])
         if len(v)<3 and all(a[6]!=y[6] for y in v): v.append(a)
 n=0
+# ページの下の姉妹サイトへのリンク(kw・fw・ind)
+SIS='<!--SIS-->姉妹サイト:<a href="/fresh/">小売・外食・食品のニュース(BizFresh)</a> / <a href="/shoken/">無料の商圏分析ツール(商圏日販マップ)</a> / <a href="/chirashi/">スーパーのチラシ・特売の比較(かごくらべ)</a> / <a href="/mba/">社会人MBA比較</a><!--/SIS--><br>'
+def sis(p,s):
+    if not re.match(r'(kw|fw|ind)/',p): return s
+    s=re.sub('<!--SIS-->.*?<!--/SIS--><br>','',s,flags=re.S).replace('<a href="/mba/">社会人MBA比較</a><br>','')
+    k='<a href="/about.html">運営者情報'
+    return s.replace(k,SIS+k,1)
 def save(p,s0,s):
     global n
+    s=sis(p,s)
     if s!=s0: open(p,'w',encoding='utf8').write(s);n+=1
 for i,f in enumerate(L['fw']):
     p=f'fw/{i}.html';s0=s=open(p,encoding='utf8').read();h=g('<h1>(.*?)</h1>',s);t=f'{h}の例と使い方|手順と業界別の活用例 | BizOrder'
