@@ -512,9 +512,9 @@ function cloudSave(){if(!ACC||!ACC.uid||!DB)return;clearTimeout(cloudT);cloudT=s
 let savedT=ACC?ld('bt-saved-'+ACC.email,[]):[];
 let saved=[];
 // 保存した記事は中身の写し(SA)も持ち、news.json から消えたあとも読めるようにする。LIVE より後ろは写しから足した記事で、「保存した記事」と「読んだ記事」にだけ出す
-const LIVE=A.length,AL=()=>A.slice(0,LIVE),SAMAX=400;
+const LIVE=A.length,AL=()=>A.slice(0,LIVE),SAMAX=300;
 const okA=a=>Array.isArray(a)&&a.length>=9&&typeof a[3]==='string'&&typeof a[7]==='string'&&IND.some(x=>x.k===a[0])&&isInd(a[0])&&Array.isArray(a[8])&&a[8].length===4&&a[8].every(Number.isFinite)&&/^https?:\/\//.test(a[6]||'');
-const saKey=()=>'bt-savart-'+(ACC?ACC.email:'');
+const saKey=()=>'bt-savart-'+(ACC?ACC.email||ACC.uid||'':'');
 let SA=new Map();
 function addSA(l){for(const x of Array.isArray(l)?l:[]){try{const a=typeof x==='string'?JSON.parse(x):x;if(okA(a)&&!SA.has(a[3]))SA.set(a[3],a)}catch(e){}}}
 function syncSaved(){
