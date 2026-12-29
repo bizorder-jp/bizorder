@@ -465,6 +465,7 @@ const GOODMIN=16,RAW=A.map(a=>a[8].reduce((s,x)=>s+x,0)),GOOD=i=>RAW[i]>=GOODMIN
 const DEP=A.map(a=>{const v=a[8];return{v,t:v.reduce((s,x,k)=>s+x*AX[k][1],0)}});
 const TODAY=new Date();TODAY.setHours(0,0,0,0);
 const days=d=>{if(!d)return 90;const [y,m,dd]=d.split('-').map(Number);return Math.round((TODAY-new Date(y,m-1,dd))/864e5)};
+const FRESH=i=>days(A[i][5])<=14;
 const txt=a=>a[3]+a[7];
 const kwHit=(a,k)=>KWS[k].w.some(w=>txt(a).includes(w));
 function heroLead(t){t=String(t||'');return t.length>72?t.slice(0,71)+'…':t}
@@ -638,7 +639,9 @@ function renderMain(){
   RC=new Map(A.map((a,i)=>[i,rec(a,i)]));
   // 読みごたえ順:「あなたへ」では関係の深さで3段に分け、各段の中を読みごたえの高い順に並べる
   const tier=i=>{const r=RC.get(i).rel;return READ.has(A[i][3])?-1:r>=45?2:r>=20?1:0};
-  const cmp=(x,y)=>S.sort==='deep'?(RS?tier(y.i)-tier(x.i):0)||DEP[y.i].t-DEP[x.i].t:S.sort==='rec'?RC.get(y.i).s-RC.get(x.i).s:(RS?tier(y.i)-tier(x.i):0)||days(x.a[5])-days(y.a[5])||DEP[y.i].t-DEP[x.i].t;
+  // 読みごたえ順・おすすめ順は、14日以内の記事を先に出す(検索結果と保存は今までどおり)。「あなたへ」の読みごたえ順では既読をいちばん後ろに
+  const fg=i=>S.q||S.saved?0:S.sort==='deep'&&RS&&READ.has(A[i][3])?-1:FRESH(i)?1:0;
+  const cmp=(x,y)=>S.sort==='deep'?fg(y.i)-fg(x.i)||(RS?tier(y.i)-tier(x.i):0)||DEP[y.i].t-DEP[x.i].t:S.sort==='rec'?fg(y.i)-fg(x.i)||RC.get(y.i).s-RC.get(x.i).s:(RS?tier(y.i)-tier(x.i):0)||days(x.a[5])-days(y.a[5])||DEP[y.i].t-DEP[x.i].t;
   const r=filtered();
   if(S.hist){const o=LRN.read;r.sort((x,y)=>o.indexOf(x.a[3])-o.indexOf(y.a[3]))}else r.sort(cmp);
   if(S.q&&!S.saved&&!S.hist){$('crumb').innerHTML=`<span class="cs"><b>「${esc(S.q)}」の検索結果</b></span> <span class="cs">(全業界)</span><span class="crc"><i class="dot"> ・ </i>${r.length}件</span><button class="qx" id="qx" type="button">× 検索をやめる</button>`}else{
@@ -648,13 +651,13 @@ function renderMain(){
   if(S.hist){const g=new Map();r.forEach(x=>{const k=IN(x.a[0]).n+'・'+midN(x.a[0],x.a[1]);if(!g.has(k))g.set(k,[]);g.get(k).push(x.i)});FEED=[];g.forEach((v,k)=>{FEED.push({sep:k+'('+v.length+'件)'});v.forEach(i=>FEED.push({i}))})}
   else FEED=r.map(x=>({i:x.i}));
   // 条件に合う記事を読み終えたら、ほかの記事をおすすめ順で続けて出す(ひたすらスクロールできる)
-  if(!S.saved&&!S.hist&&!S.q&&!S.iq&&S.ind!=='kw'){const inR=new Set(r.map(x=>x.i));const ex=A.map((a,i)=>i).filter(i=>!inR.has(i)&&(!S.only||GOOD(i))&&(S.ind==='all'||A[i][0]===S.ind)).sort((x,y)=>S.sort==='new'?(tier(y)-tier(x))||days(A[x][5])-days(A[y][5]):S.sort==='rec'?RC.get(y).s-RC.get(x).s:(tier(y)-tier(x))||DEP[y].t-DEP[x].t);if(ex.length){FEED.push({sep:S.ind==='all'?(r.length?'ほかにもおすすめの記事':'かわりにおすすめの記事'):IN(S.ind).n+'のほかの記事'});ex.forEach(i=>FEED.push({i,x:1}))}}
+  if(!S.saved&&!S.hist&&!S.q&&!S.iq&&S.ind!=='kw'){const inR=new Set(r.map(x=>x.i));const ex=A.map((a,i)=>i).filter(i=>!inR.has(i)&&(!S.only||GOOD(i))&&(S.ind==='all'||A[i][0]===S.ind)).sort((x,y)=>S.sort==='new'?(tier(y)-tier(x))||days(A[x][5])-days(A[y][5]):S.sort==='rec'?fg(y)-fg(x)||RC.get(y).s-RC.get(x).s:fg(y)-fg(x)||(tier(y)-tier(x))||DEP[y].t-DEP[x].t);if(ex.length){FEED.push({sep:S.ind==='all'?(r.length?'ほかにもおすすめの記事':'かわりにおすすめの記事'):IN(S.ind).n+'のほかの記事'});ex.forEach(i=>FEED.push({i,x:1}))}}
   // 全業界の表示では、同じURLの記事(複数業界に掲載)は最初の1本だけ出す。中身が空になった区切りも消す
   if(S.ind==='all'&&!S.saved&&!S.hist){const su=new Set();FEED=FEED.filter(e=>{if(e.sep)return true;const u=A[e.i][6];if(!u)return true;if(su.has(u))return false;su.add(u);return true});FEED=FEED.filter((e,k)=>!e.sep||(FEED[k+1]&&!FEED[k+1].sep))}
   const fu=S.ind==='all'&&!S.saved&&!S.hist&&!S.q;
   if(fu){const top=Object.entries(LRN.f).filter(([k])=>!k.startsWith('ind')).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([k])=>fLabel(k));
     let fo=null;try{fo=localStorage.getItem('bt-fu')}catch(e){}
-    $('forU').innerHTML=`<details class="fu"${fo===null||fo==='1'?' open':''}><summary><b>あなたへのおすすめ</b></summary><span>${S.sort==='new'?'関係の深い記事から順に、それぞれ新しい順で並べています。':S.sort==='deep'?'関係の深い記事から順に、それぞれ読みごたえ順で並べています。':''}${LLEN?`読んだ記事${LLEN}件から学習中。最近よく読むテーマ:${top.map(esc).join('、')}`:'まだ読んだ記事がないため、最初に入力したプロフィールからおすすめしています。記事を読むほど、おすすめが合ってきます。'}</span></details>`;
+    $('forU').innerHTML=`<details class="fu"${fo===null||fo==='1'?' open':''}><summary><b>あなたへのおすすめ</b></summary><span>${S.sort==='new'?'関係の深い記事から順に、それぞれ新しい順で並べています。':S.sort==='deep'?'14日以内の記事を先に、関係の深い順・読みごたえ順で並べています。':''}${LLEN?`読んだ記事${LLEN}件から学習中。最近よく読むテーマ:${top.map(esc).join('、')}`:'まだ読んだ記事がないため、最初に入力したプロフィールからおすすめしています。記事を読むほど、おすすめが合ってきます。'}</span></details>`;
     if(fo===null){try{localStorage.setItem('bt-fu','0')}catch(e){}}
     $('forU').querySelector('summary').addEventListener('click',e=>{const o=!e.currentTarget.parentNode.open;try{localStorage.setItem('bt-fu',o?'1':'0')}catch(_){}})}
   else $('forU').innerHTML='';
@@ -679,7 +682,7 @@ function drawList(){
 }
 function renderSide(){
   const kw=S.ind==='kw',ind=isInd(S.ind)&&!S.saved;
-  const pool=A.map((a,i)=>({a,i})).filter(({a})=>ind?a[0]===S.ind:true).sort((x,y)=>DEP[y.i].t-DEP[x.i].t).slice(0,7);
+  const pool=A.map((a,i)=>({a,i})).filter(({a})=>ind?a[0]===S.ind:true).sort((x,y)=>FRESH(y.i)-FRESH(x.i)||DEP[y.i].t-DEP[x.i].t).filter((x,k,l)=>l.findIndex(z=>z.a[6]===x.a[6])===k).slice(0,7);
   $('rankh').textContent=ind?IN(S.ind).n+'の読みごたえランキング':'読みごたえランキング';
   $('rank').innerHTML=pool.map(({a,i})=>`<li><button data-i="${i}">${esc(a[3])}</button></li>`).join('');
   if(kw){$('maph').textContent='読みごたえの評価軸(100点)';$('map').innerHTML=`<div class="axis">${AX.map(x=>`<div><b>${x[0]}</b><b>${x[1]*5}点</b><span>${x[2]}</span></div>`).join('')}<div><span>編集部が元記事の内容をもとに5段階で判定しています。</span></div></div>`}
