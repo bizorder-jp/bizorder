@@ -507,12 +507,21 @@ const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(/^(b
 let ACC=ld('bt-acc',null);
 let AUTH=null,DB=null,cloudT=null;
 try{if(window.firebase){firebase.initializeApp({apiKey:"AIzaSyA0Se67ze_WMpYoOhCUUTkwnmf5WIOmjhs",authDomain:"bizorder-dee56.firebaseapp.com",projectId:"bizorder-dee56",storageBucket:"bizorder-dee56.firebasestorage.app",messagingSenderId:"334887627855",appId:"1:334887627855:web:8bda15cb58b5a4191a0e3a"});AUTH=firebase.auth();AUTH.languageCode='ja';DB=firebase.firestore()}}catch(e){}
-function cloudSave(){if(!ACC||!ACC.uid||!DB)return;clearTimeout(cloudT);cloudT=setTimeout(()=>{try{DB.collection('users').doc(ACC.uid).set({saved:savedT,learn:LRN,prof:(typeof P!=='undefined'?P:null)||null,at:Date.now()},{merge:true}).catch(()=>{})}catch(e){}},1200)}
+function cloudSave(){if(!ACC||!ACC.uid||!DB)return;clearTimeout(cloudT);cloudT=setTimeout(()=>{try{DB.collection('users').doc(ACC.uid).set({saved:savedT,learn:LRN,prof:(typeof P!=='undefined'?P:null)||null,at:Date.now()},{merge:true}).catch(()=>{});DB.collection('users').doc(ACC.uid).set({savedArt:[...SA.values()].map(a=>JSON.stringify(a))},{merge:true}).catch(()=>{})}catch(e){}},1200)}
 // 記事は見出しで保存(記事の入れ替えに強くする)
 let savedT=ACC?ld('bt-saved-'+ACC.email,[]):[];
 let saved=[];
-function syncSaved(){saved=savedT.map(t=>A.findIndex(a=>a[3]===t)).filter(i=>i>=0)}
-syncSaved();
+// 保存した記事は中身の写し(SA)も持ち、news.json から消えたあとも読めるようにする。LIVE より後ろは写しから足した記事で、「保存した記事」と「読んだ記事」にだけ出す
+const LIVE=A.length,AL=()=>A.slice(0,LIVE),SAMAX=400;
+const okA=a=>Array.isArray(a)&&a.length>=9&&typeof a[3]==='string'&&typeof a[7]==='string'&&IND.some(x=>x.k===a[0])&&isInd(a[0])&&Array.isArray(a[8])&&a[8].length===4&&a[8].every(Number.isFinite)&&/^https?:\/\//.test(a[6]||'');
+const saKey=()=>'bt-savart-'+(ACC?ACC.email:'');
+let SA=new Map();
+function addSA(l){for(const x of Array.isArray(l)?l:[]){try{const a=typeof x==='string'?JSON.parse(x):x;if(okA(a)&&!SA.has(a[3]))SA.set(a[3],a)}catch(e){}}}
+function syncSaved(){
+  saved=[];
+  for(const t of savedT){let i=A.findIndex(a=>a[3]===t);if(i<0&&SA.has(t)){const a=SA.get(t);i=A.push(a)-1;RAW.push(a[8].reduce((s,x)=>s+x,0));DEP.push({v:a[8],t:a[8].reduce((s,x,k)=>s+x*AX[k][1],0)})}if(i>=0)saved.push(i)}
+  keepSA()}
+function keepSA(){if(!ACC)return;const m=new Map();for(const t of savedT.slice(-SAMAX)){const a=A.find(x=>x[3]===t)||SA.get(t);if(a)m.set(t,a)}SA=m;try{localStorage.setItem(saKey(),JSON.stringify([...m.values()]))}catch(e){}}
 // 自動学習:読んだ記事の業界・テーマ・トピック・キーワードを分類して重みを持つ(古い関心は少しずつ薄まる)
 const lkey=()=>'bt-learn-'+(ACC?ACC.email:'guest');
 let LRN=ld(lkey(),{f:{},read:[]});
@@ -524,12 +533,14 @@ function feats(a){const f=['ind:'+a[0],'mid:'+a[0]+':'+a[1],'sub:'+a[0]+':'+a[1]
 function fLabel(f){const p=f.split(':');if(p[0]==='ind')return IN(p[1]).n;if(p[0]==='mid')return IN(p[1]).n+'・'+midN(p[1],+p[2]);if(p[0]==='sub')return IN(p[1]).n+'・'+subsOf(p[1],+p[2])[+p[3]];return '#'+KWS[+p[1]].n}
 function lscore(a){let s=0;for(const f of feats(a))s+=(LRN.f[f]||0)*(f.startsWith('sub')?1.5:1);return s}
 function learn(i,w){const a=A[i];for(const k in LRN.f)LRN.f[k]*=0.97;for(const f of feats(a))LRN.f[f]=(LRN.f[f]||0)+w;if(w===1)LRN.read=[a[3],...LRN.read.filter(t=>t!==a[3])].slice(0,300);sv(lkey(),LRN)}
-function storeSaved(){savedT=saved.map(i=>A[i][3]);if(ACC)sv('bt-saved-'+ACC.email,savedT)}
+function storeSaved(){const lost=savedT.filter(t=>!A.some(a=>a[3]===t));savedT=[...new Set([...lost,...saved.map(i=>A[i][3])])];keepSA();if(ACC)sv('bt-saved-'+ACC.email,savedT)}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const IN=k=>IND.find(i=>i.k===k);
 const col=k=>IN(k).c;
 const isInd=k=>k!=='all'&&k!=='kw'&&k!=='learn'&&k!=='flash';
+if(ACC)addSA(ld(saKey(),[]));
+syncSaved();
 const ago=d=>{if(!d)return '日付不明';const n=days(d);return n<=0?'今日':n<=6?n+'日前':d.slice(5).replace('-','/')};
 const subsOf=(k,m)=>m===5?SPEC[k].s:(OV[k]&&OV[k][m])||COM[m];
 const midN=(k,m)=>m===5?SPEC[k].n:MID[m];
@@ -574,6 +585,7 @@ function filtered(){
   return A.map((a,i)=>({a,i})).filter(({a,i})=>{
     if(S.hist)return READ.has(a[3]);
     if(S.saved)return saved.includes(i);
+    if(i>=LIVE)return false;
     if(S.only&&!GOOD(i))return false;
     if(S.q){/* 検索結果画面:タブ・分類に関係なく全記事 */}
     else if(S.ind==='kw'){if(!kwHit(a,S.kw))return false}
@@ -609,7 +621,7 @@ function renderNav(){
   if((S.saved||S.hist)||SR)mids='';
   else if(S.ind==='flash')mids=flashMids();
   else if(S.ind==='learn')mids=LSEC().map((n,j)=>`<button role="tab" aria-selected="${S.ls===j}" data-ls="${j}">${n}</button>`).join('');
-  else if(S.ind==='kw')mids=KWS.map((k,j)=>`<button role="tab" aria-selected="${S.kw===j}" data-kw="${j}">${k.n} <small>${A.filter(a=>kwHit(a,j)).length}</small></button>`).join('');
+  else if(S.ind==='kw')mids=KWS.map((k,j)=>`<button role="tab" aria-selected="${S.kw===j}" data-kw="${j}">${k.n} <small>${AL().filter(a=>kwHit(a,j)).length}</small></button>`).join('');
   else{
     mids=['すべて',...MID].map((m,j)=>`<button role="tab" aria-selected="${S.mid===j-1}" data-m="${j-1}">${m}</button>`).join('');
     if(isInd(S.ind))mids+=`<button role="tab" class="sp" aria-selected="${S.mid===5}" data-m="5">${esc(SPEC[S.ind].n)}</button>`;
@@ -620,11 +632,11 @@ function renderNav(){
   if(S.ind==='learn'&&S.ls===0&&!(S.saved||S.hist))$('subs').innerHTML=['すべて',...CATS].map((c,j)=>`<button aria-pressed="${S.lc===j-1}" data-lc="${j-1}">${c}</button>`).join('');
   if(SR)$('ikw').innerHTML='';
   else if(!(S.saved||S.hist)&&isInd(S.ind)){
-    const pool=A.filter(a=>a[0]===S.ind);
+    const pool=AL().filter(a=>a[0]===S.ind);
     const ks=IKW[S.ind].map(w=>[w,pool.filter(a=>txt(a).includes(w)).length]).filter(x=>x[1]>0);
     $('ikw').innerHTML=ks.length?`<span class="lb">注目キーワード</span>`+ks.map(([w,n])=>`<button aria-pressed="${S.ik===w}" data-ik="${esc(w)}">#${esc(w)} <small>${n}</small></button>`).join(''):'';
   }else if(!(S.saved||S.hist)&&S.ind==='all'&&P&&P.sp.length){
-    $('ikw').innerHTML=`<span class="lb">あなたの専門キーワード</span>`+P.sp.map(w=>`<button aria-pressed="${S.ik===w}" data-ik="${esc(w)}">#${esc(w)} <small>${A.filter(a=>txt(a).toLowerCase().includes(w.toLowerCase())).length}</small></button>`).join('');
+    $('ikw').innerHTML=`<span class="lb">あなたの専門キーワード</span>`+P.sp.map(w=>`<button aria-pressed="${S.ik===w}" data-ik="${esc(w)}">#${esc(w)} <small>${AL().filter(a=>txt(a).toLowerCase().includes(w.toLowerCase())).length}</small></button>`).join('');
   }else $('ikw').innerHTML='';
   const showI=false;$('isrch').hidden=!showI;if(showI){$('iq').placeholder=IN(S.ind).n+'の記事をキーワードで探す';if($('iq').value!==S.iq)$('iq').value=S.iq}
   $('savebtn').hidden=!ACC;$('savebtn').setAttribute('aria-pressed',S.saved);$('savecnt').textContent=saved.length;
@@ -651,7 +663,7 @@ function renderMain(){
   if(S.hist){const g=new Map();r.forEach(x=>{const k=IN(x.a[0]).n+'・'+midN(x.a[0],x.a[1]);if(!g.has(k))g.set(k,[]);g.get(k).push(x.i)});FEED=[];g.forEach((v,k)=>{FEED.push({sep:k+'('+v.length+'件)'});v.forEach(i=>FEED.push({i}))})}
   else FEED=r.map(x=>({i:x.i}));
   // 条件に合う記事を読み終えたら、ほかの記事をおすすめ順で続けて出す(ひたすらスクロールできる)
-  if(!S.saved&&!S.hist&&!S.q&&!S.iq&&S.ind!=='kw'){const inR=new Set(r.map(x=>x.i));const ex=A.map((a,i)=>i).filter(i=>!inR.has(i)&&(!S.only||GOOD(i))&&(S.ind==='all'||A[i][0]===S.ind)).sort((x,y)=>S.sort==='new'?(tier(y)-tier(x))||days(A[x][5])-days(A[y][5]):S.sort==='rec'?fg(y)-fg(x)||RC.get(y).s-RC.get(x).s:fg(y)-fg(x)||(tier(y)-tier(x))||DEP[y].t-DEP[x].t);if(ex.length){FEED.push({sep:S.ind==='all'?(r.length?'ほかにもおすすめの記事':'かわりにおすすめの記事'):IN(S.ind).n+'のほかの記事'});ex.forEach(i=>FEED.push({i,x:1}))}}
+  if(!S.saved&&!S.hist&&!S.q&&!S.iq&&S.ind!=='kw'){const inR=new Set(r.map(x=>x.i));const ex=AL().map((a,i)=>i).filter(i=>!inR.has(i)&&(!S.only||GOOD(i))&&(S.ind==='all'||A[i][0]===S.ind)).sort((x,y)=>S.sort==='new'?(tier(y)-tier(x))||days(A[x][5])-days(A[y][5]):S.sort==='rec'?fg(y)-fg(x)||RC.get(y).s-RC.get(x).s:fg(y)-fg(x)||(tier(y)-tier(x))||DEP[y].t-DEP[x].t);if(ex.length){FEED.push({sep:S.ind==='all'?(r.length?'ほかにもおすすめの記事':'かわりにおすすめの記事'):IN(S.ind).n+'のほかの記事'});ex.forEach(i=>FEED.push({i,x:1}))}}
   // 全業界の表示では、同じURLの記事(複数業界に掲載)は最初の1本だけ出す。中身が空になった区切りも消す
   if(S.ind==='all'&&!S.saved&&!S.hist){const su=new Set();FEED=FEED.filter(e=>{if(e.sep)return true;const u=A[e.i][6];if(!u)return true;if(su.has(u))return false;su.add(u);return true});FEED=FEED.filter((e,k)=>!e.sep||(FEED[k+1]&&!FEED[k+1].sep))}
   const fu=S.ind==='all'&&!S.saved&&!S.hist&&!S.q;
@@ -682,12 +694,12 @@ function drawList(){
 }
 function renderSide(){
   const kw=S.ind==='kw',ind=isInd(S.ind)&&!S.saved;
-  const pool=A.map((a,i)=>({a,i})).filter(({a})=>ind?a[0]===S.ind:true).sort((x,y)=>FRESH(y.i)-FRESH(x.i)||DEP[y.i].t-DEP[x.i].t).filter((x,k,l)=>l.findIndex(z=>z.a[6]===x.a[6])===k).slice(0,7);
+  const pool=AL().map((a,i)=>({a,i})).filter(({a})=>ind?a[0]===S.ind:true).sort((x,y)=>FRESH(y.i)-FRESH(x.i)||DEP[y.i].t-DEP[x.i].t).filter((x,k,l)=>l.findIndex(z=>z.a[6]===x.a[6])===k).slice(0,7);
   $('rankh').textContent=ind?IN(S.ind).n+'の読みごたえランキング':'読みごたえランキング';
   $('rank').innerHTML=pool.map(({a,i})=>`<li><button data-i="${i}">${esc(a[3])}</button></li>`).join('');
   if(kw){$('maph').textContent='読みごたえの評価軸(100点)';$('map').innerHTML=`<div class="axis">${AX.map(x=>`<div><b>${x[0]}</b><b>${x[1]*5}点</b><span>${x[2]}</span></div>`).join('')}<div><span>編集部が元記事の内容をもとに5段階で判定しています。</span></div></div>`}
   else if(ind){$('maph').textContent=IN(S.ind).n+'の分類';$('map').innerHTML=[0,1,2,3,4,5].map(j=>`<div><b>${esc(midN(S.ind,j))}${j===5?'(業界ならでは)':''}</b>${subsOf(S.ind,j).map((t,s)=>`<button data-go="${S.ind},${j},${s}">${esc(t)}</button>`).join('')}</div>`).join('')}
-  else{$('maph').textContent='業界地図';$('map').innerHTML=SECT.map(([n,ks])=>`<div><b>${n}</b>${ks.map(k=>`<button class="indb" style="--c:${col(k)}" data-k="${k}">${esc(IN(k).n)} <small>${A.filter(a=>a[0]===k).length}</small></button>`).join('')}</div>`).join('')}
+  else{$('maph').textContent='業界地図';$('map').innerHTML=SECT.map(([n,ks])=>`<div><b>${n}</b>${ks.map(k=>`<button class="indb" style="--c:${col(k)}" data-k="${k}">${esc(IN(k).n)} <small>${AL().filter(a=>a[0]===k).length}</small></button>`).join('')}</div>`).join('')}
 }
 function renderLearn(){
   const top=Object.entries(LRN.f).filter(([k])=>!k.startsWith('ind')).sort((x,y)=>y[1]-x[1]).slice(0,6);
@@ -715,7 +727,7 @@ function open(i){
   if(!$('sheet').classList.contains('on')||$('pane').dataset.i!=String(i)){learn(i,1);renderLearn()}
   $('pane').dataset.i=i;
   const a=A[i],c=col(a[0]),on=saved.includes(i);
-  const rel=A.map((b,j)=>({b,j})).filter(({b,j})=>j!==i&&b[0]===a[0]).sort((x,y)=>(y.b[1]===a[1])-(x.b[1]===a[1])).slice(0,3);
+  const rel=AL().map((b,j)=>({b,j})).filter(({b,j})=>j!==i&&b[0]===a[0]).sort((x,y)=>(y.b[1]===a[1])-(x.b[1]===a[1])).slice(0,3);
   $('pane').style.setProperty('--c',c);
   $('pane').innerHTML=`<div class="ph"><span class="meta">${esc(IN(a[0]).n)} › ${esc(midN(a[0],a[1]))}</span><button class="x" id="close" aria-label="閉じる">×</button></div>
   <h2>${esc(a[3])}</h2>${metaHtml(a,i)}
@@ -750,7 +762,7 @@ function kwChips(a,i){
 }
 function showRel(w){
   const cur=+$('pane').dataset.i;
-  const r=A.map((a,j)=>({a,j})).filter(({a,j})=>j!==cur&&txt(a).includes(w)).sort((x,y)=>DEP[y.j].t-DEP[x.j].t);
+  const r=AL().map((a,j)=>({a,j})).filter(({a,j})=>j!==cur&&txt(a).includes(w)).sort((x,y)=>DEP[y.j].t-DEP[x.j].t);
   $('relk').innerHTML=`<h5>「${esc(w)}」の関連記事(${r.length}件・読みごたえ順)</h5>${r.slice(0,6).map(({a,j})=>`<button data-i="${j}"><span class="tag" style="--c:${col(a[0])}">${esc(IN(a[0]).n)}</span> ${esc(a[3])}</button>`).join('')}<button class="kwq" data-kwq="${esc(w)}">「${esc(w)}」の記事をすべて一覧で見る ›</button>`;
   $('relk').scrollIntoView({block:'nearest',behavior:'smooth'});
 }
@@ -781,7 +793,7 @@ const KW=L.kw||[],KWC=[...new Set(KW.map(t=>t.c))],BK=L.bk||[];
 function bookHtml(id,lb){const fc=(FW.find(x=>x.id===id)||{}).c;const b=BK.find(x=>x.f.includes(id))||(lb&&BK.find(x=>x.c&&x.c===fc));if(!b)return '';const ad=/a8\.net|moshimo\.com|hb\.afl\.rakuten/.test(b.u);return `<div class="bk">${ad?'<span class="pr">PR</span>':''}<span>${lb||'この考え方をもっと知る'}:<a href="${b.u}" target="_blank" ${ad?'rel="nofollow sponsored noopener" style="word-wrap:break-word;"':'rel="nofollow noopener"'}>${b.g==='g'?esc(b.t):'『'+esc(b.t)+'』'}</a>${b.a?`(${esc(b.a)})`:''}<small>楽天ブックス・楽天市場へ移動します</small></span></div>`}
 // ニュース用語(2026-12-13 100行②):1語=意味/ビジネスへの影響/探す言葉。関連記事は見出し・要約に「探す言葉」が入る新しい順3本
 let TC=-1,TO=-1;
-function termRel(k){return A.map((a,i)=>({i,a})).filter(x=>(x.a[3]+x.a[7]).includes(k)).sort((p,q)=>(q.a[5]>p.a[5])-(q.a[5]<p.a[5])).slice(0,3)}
+function termRel(k){return AL().map((a,i)=>({i,a})).filter(x=>(x.a[3]+x.a[7]).includes(k)).sort((p,q)=>(q.a[5]>p.a[5])-(q.a[5]<p.a[5])).slice(0,3)}
 function termsHtml(){
   const list=KW.map((t,j)=>({t,j})).filter(x=>TC<0||x.t.c===KWC[TC]);
   let h=`<div class="lh"><h3>ニュース用語 ${KW.length}語</h3><p>新聞などで説明なしに出てくる言葉を「意味」と「ビジネスへの影響」の2行で。制度や仕組みの説明だけで、賛否や評価は書いていません。</p></div><div class="chips">${['すべて',...KWC].map((c,j)=>`<button data-tc="${j-1}" aria-pressed="${TC===j-1}">${esc(c)}</button>`).join('')}</div>`;
@@ -867,7 +879,7 @@ function answerQ(j){
 const FWDONE=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99];
 function openFw(id){
   const f=FW[id];markFw(f.n);
-  const arts=A.map((a,i)=>({a,i})).filter(({a})=>a[9]&&a[9].f===f.n).sort((x,y)=>DEP[y.i].t-DEP[x.i].t);
+  const arts=AL().map((a,i)=>({a,i})).filter(({a})=>a[9]&&a[9].f===f.n).sort((x,y)=>DEP[y.i].t-DEP[x.i].t);
   $('pane').dataset.i='';$('pane').style.setProperty('--c','#2f5a55');
   $('pane').innerHTML=`<div class="ph"><span class="meta">${esc(f.c)}のフレームワーク</span><button class="x" id="close" aria-label="閉じる">×</button></div><h2>${esc(f.n)}</h2>
   <div class="sum"><b>ひとことで</b><p>${esc(f.s)}</p></div><p style="font-size:16px;line-height:1.8">${esc(f.d)}</p>${FWDONE.includes(f.id)?`<p><a class="fwmore" href="fw/${f.id}.html" target="_blank" rel="noopener">もっと詳しく:使い方の手順と活用例を見る ›</a></p>`:''}${bookHtml(f.id)}${(()=>{const a=adPick(0,1);return a?`<ul style="padding:0;margin:14px 0 0">${adHtml(a)}</ul>`:''})()}
@@ -1118,7 +1130,7 @@ $('acc').addEventListener('click',e=>{
   else if(a==='way-pw'){accWay='pw';drawAcc('')}
   else if(a==='way-link'){accWay='link';drawAcc('')}
   else if(a==='pw-reset')pwReset();
-  else if(a==='out'){if(ACC&&ACC.uid&&AUTH)AUTH.signOut().catch(()=>{});ACC=null;sv('bt-acc',null);saved=[];savedT=[];S.saved=false;S.hist=false;LRN=ld(lkey(),{f:{},read:[]});$('acc').classList.remove('on');render();toast('ログアウトしました')}
+  else if(a==='out'){if(ACC&&ACC.uid&&AUTH)AUTH.signOut().catch(()=>{});ACC=null;sv('bt-acc',null);saved=[];savedT=[];SA=new Map();S.saved=false;S.hist=false;LRN=ld(lkey(),{f:{},read:[]});$('acc').classList.remove('on');render();toast('ログアウトしました')}
   else if(a==='list'){$('acc').classList.remove('on');S.saved=true;S.hist=false;render()}
 });
 /* Googleログイン(Firebase)と端末間の同期 */
@@ -1137,12 +1149,12 @@ if(AUTH&&AUTH.isSignInWithEmailLink(location.href)){
     .catch(e=>{history.replaceState(null,'',location.pathname);toast(/expired|invalid-action/.test(e.code||'')?'リンクの有効期限が切れています。もう一度メールを送ってください':'ログインできませんでした('+(e.code||'エラー')+')')})}
 }
 if(AUTH)AUTH.onAuthStateChanged(async u=>{
-  if(!u){if(ACC&&ACC.uid){ACC=null;sv('bt-acc',null);saved=[];savedT=[];LRN=ld(lkey(),{f:{},read:[]});render()}return}
+  if(!u){if(ACC&&ACC.uid){ACC=null;sv('bt-acc',null);saved=[];savedT=[];SA=new Map();LRN=ld(lkey(),{f:{},read:[]});render()}return}
   const was=ACC&&ACC.uid===u.uid;
   const pid=(u.providerData[0]||{}).providerId||'';const ml0=ld('bt-mail-login',null);
   ACC={name:u.displayName||(ml0&&ml0.nm)||(u.email||'ユーザー').split('@')[0],email:u.email||'',uid:u.uid,via:pid==='google.com'?'Google':pid==='microsoft.com'?'Microsoft':'メール'};localStorage.setItem('bt-acc',JSON.stringify(ACC));
-  const lk='bt-saved-'+ACC.email;let locS=ld(lk,[]),locL=ld(lkey(),null);
-  try{const d=await DB.collection('users').doc(u.uid).get();const c=d.exists?d.data():{};
+  const lk='bt-saved-'+ACC.email;let locS=ld(lk,[]),locL=ld(lkey(),null);if(!was)SA=new Map();addSA(ld(saKey(),[]));
+  try{const d=await DB.collection('users').doc(u.uid).get();const c=d.exists?d.data():{};addSA(c.savedArt);
     savedT=[...new Set([...(c.saved||[]),...locS,...(was?[]:savedT)])];
     LRN=c.learn||locL||LRN;if(!P&&c.prof){P=c.prof;localStorage.setItem('hs-prof',JSON.stringify(P))}
   }catch(e){savedT=[...new Set([...locS,...savedT])]}
