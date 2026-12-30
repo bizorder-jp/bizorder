@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """ファーストジャーナル(/first/)を、紙面のデータから作る。
 使い方: python3 tools/gen_first.py   (何度動かしても同じ結果)
+        --short を付けると、本数が足りない面があっても作る(手をつくしても集まらない日だけ)
 入力: first/data/YYYY-MM-DD.json(1日1つ。いちばん新しい日付が今日の紙面)
 出力: first/index.html=今日の紙面 / first/d/YYYY-MM-DD.html=前の日までの紙面 / first/d/index.html=紙面の一覧 / sitemap.xml の /first/ の行
 検索向けの決まり:
@@ -48,6 +49,10 @@ def check(d):
     """まちがったデータで公開しないための確認。だめなら止める(前の紙面がそのまま残る)"""
     e=[];A=d['articles'];secs=[a['sec'] for a in A]
     e+=[f'{s}の面に記事がない' for s in SK if s not in secs]+[f'知らない面 {s}' for s in set(secs)-set(SK)]
+    # トップのほかに最低2本(運営の決定)。意見と特集は1本だけの面なので数えない
+    few=[f'{s}の面が{secs.count(s)}本。トップのほかに最低2本いる' for s in SK if s not in('意見','特集') and secs.count(s)<3]
+    if '--short' in sys.argv: print('本数が足りないまま作る:',few)
+    else: e+=few
     hs=[a['h'] for a in A];e+=[f'見出しの重なり {h}' for h in set(hs) if hs.count(h)>1]
     for a in A:
         for k in ('h','e','f'):
