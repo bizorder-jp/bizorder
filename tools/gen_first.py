@@ -11,7 +11,11 @@
 {date, lead:1面の前文, hero:{js:"nikkei6"}か{pc:"art/…svg",sp:"art/…svg"}, toku_art:{src,alt},
  quiz:{q,c:[3つ],a:正解の番号,x:説明},
  articles:[{sec,h,e,w:背景,f:今後の予想,k,s:[媒体名,URL],n}],  # 面ごとの1本目が先頭の記事。[ ]で囲んだ言葉に説明が付く。意見の面は w の代わりに w2
- terms:{言葉:[意味,たとえ,用語ページの番号(なくてもよい)]}}"""
+ terms:{言葉:[意味,たとえ,用語ページの番号(なくてもよい)]}}
+説明を付ける言葉(terms)の線引き(運営の決定。いちばん優先):
+- 付ける=①社会で習う用語(地理・歴史・政治・経済) ②理科で習う用語(化学・生物・物理・地学) ③ビジネス・法律・金融・技術などの専門用語
+- 付けない=国語で習うような、ふつうの言葉(補助・人手不足・倒産など)、流行語、人名・チーム名・商品名などの固有名詞
+- 毎回、1語ずつ①②③のどれかを言えるか確かめる。言えない言葉は外す"""
 import json,re,os,html,sys,glob,datetime
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 E=lambda x:html.escape(str(x));B='https://bizorder.jp'
