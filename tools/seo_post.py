@@ -22,7 +22,7 @@ for a in sorted(A,key=lambda a:a[5],reverse=True):
         if len(v)<3 and all(a[6]!=y[6] for y in v): v.append(a)
 n=0
 # ページの下の姉妹サイトへのリンク(kw・fw・ind)
-SIS='<!--SIS-->姉妹サイト:<a href="/fresh/">小売・外食・食品のニュース(BizFresh)</a> / <a href="/shoken/">無料の商圏分析ツール(商圏日販マップ)</a> / <a href="/chirashi/">スーパーのチラシ・特売の比較(かごくらべ)</a> / <a href="/mba/">社会人MBA比較</a><!--/SIS--><br>'
+SIS='<!--SIS-->姉妹サイト:<a href="/first/">社会人1年目からの経済ニュース(ファーストジャーナル)</a> / <a href="/fresh/">小売・外食・食品のニュース(BizFresh)</a> / <a href="/shoken/">無料の商圏分析ツール(商圏日販マップ)</a> / <a href="/chirashi/">スーパーのチラシ・特売の比較(かごくらべ)</a> / <a href="/mba/">社会人MBA比較</a><!--/SIS--><br>'
 def sis(p,s):
     if not re.match(r'(kw|fw|ind)/',p): return s
     s=re.sub('<!--SIS-->.*?<!--/SIS--><br>','',s,flags=re.S).replace('<a href="/mba/">社会人MBA比較</a><br>','')

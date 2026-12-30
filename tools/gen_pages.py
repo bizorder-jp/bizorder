@@ -224,6 +224,10 @@ if os.path.isdir('mba'): rows+=[('/mba/','2026-12-29'),('/mba/c/',MBA_LM)]+[(f'/
 if os.path.isfile('chirashi/data/offers.json'):
     KG_LM=json.load(open('chirashi/data/offers.json',encoding='utf8'))['updated']
     rows+=[('/chirashi/',KG_LM)]+[(f'/chirashi/{x}',KG_LM) for x in sorted(os.listdir('chirashi')) if x.endswith('.html') and x!='index.html' and 'content="noindex' not in open('chirashi/'+x,encoding='utf8').read(3000)]
+# /first/(ファーストジャーナル。tools/gen_first.py が作る)も、ファイルがあれば入れる。作り直しで消えないように
+try:
+    sys.path.insert(0,'tools');import gen_first;rows+=gen_first.sitemap_rows()
+except Exception as _e: print('first sitemap skip',repr(_e))
 open('sitemap.xml','w',encoding='utf8').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{BASE}{p}</loc><lastmod>{d}</lastmod></url>\n' for p,d in rows)+'</urlset>\n')
 # ---- アプリ側の語数表記
 s=open('index.html',encoding='utf8').read()
