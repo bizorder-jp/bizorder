@@ -201,3 +201,11 @@ picture#mt img{display:block;width:100%;height:100%;object-fit:cover}
 footer .ln{margin-top:26px;font-size:14px;line-height:2}footer .ln a{margin-right:1.2em;display:inline-block}
 .pg{max-width:820px}.pg main{padding-block:28px}.pg h1{font-size:clamp(26px,4.4vw,38px);line-height:1.5;color:var(--key);white-space:normal;letter-spacing:.02em}.pg main h2{font-size:clamp(22px,3vw,28px);margin:44px 0 6px;color:var(--key);border-bottom:1px solid var(--line);padding-bottom:6px}.pg main h3{font-size:clamp(19px,2.4vw,23px);line-height:1.6;margin:26px 0 8px}.pg dt{font-weight:700;margin-top:14px}.pg dd{margin:0}.pg .bc{font-size:13.5px;color:var(--sub)}
 @media(max-width:760px){#hero h1 small{display:block;margin-left:0}}
+/* 面の一覧。押せるとわかるように、枠と下向きの矢印をつける */
+.men{padding-block:18px 20px}#menh{font-size:13.5px;line-height:1.7;color:var(--sub);margin-bottom:8px}
+.men #men{justify-content:flex-start;gap:8px;padding-block:0}
+.men #men a{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:6px 14px;border:1.5px solid var(--key);background:var(--bg);color:var(--key);font-weight:500;line-height:1.4;text-decoration:none}
+.men #men a[hidden]{display:none}
+.men #men a::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg)}
+.men #men a:hover{background:var(--soft);text-decoration:none}.men #men a:active,.men #men a.ok{background:var(--key);color:#fff}.men #men a.ok::before{content:"✓";color:#fff}
+@media(max-width:760px){.men #men{gap:8px 7px}.men #men a{padding:6px 11px;font-size:15px}}

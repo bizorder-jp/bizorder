@@ -86,7 +86,7 @@ def head(t,desc,path,extra='',typ='website',robots='',rel=''):
 {extra}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="{rel}style.css">
+<link rel="stylesheet" href="{rel}style.css?v={ver('first/style.css')}">
 <script src="/top-edge.js" defer></script>
 {GA}
 </head>'''
@@ -103,7 +103,7 @@ def index(d,past):
 <div id="pg" aria-hidden="true"><i></i></div>
 <p class="ph" data-edge>難しいニュースを、難しいままにしない。</p>
 <header id="hero">{art}<div class="w"><div class="hb"><div class="nm"><div class="nt1"><h1>{NAME}<small>{SUB}</small></h1></div></div><div class="ut"><button data-d="sv"><svg class="ic" viewBox="0 0 14 17" aria-hidden="true"><path d="M1.5 1.5h11v14L7 11.4 1.5 15.5z"/></svg><span>保存した記事<span id="ct"></span></span></button><button data-d="cf"><svg class="ic g" viewBox="0 0 17 17" aria-hidden="true"><path d="M1 5h7M12 5h4M1 12h3M8 12h8"/><circle cx="10" cy="5" r="2"/><circle cx="6" cy="12" r="2"/></svg>設定</button><button data-d="ac"><svg class="ic g" viewBox="0 0 17 17" aria-hidden="true"><circle cx="8.5" cy="5" r="3.4"/><path d="M1.8 16c.5-3.7 3.2-5.6 6.7-5.6s6.2 1.9 6.7 5.6"/></svg><span id="an">ログイン</span></button></div></div><div class="ht"><p class="dt"><time datetime="{d["date"]}">{y}年{m}月{x}日 {WD[w][0]}曜日</time></p><h2 id="hh">{E(led["1面"]["h"])}</h2><p id="hl">{E(d["lead"])}</p></div></div></header>
-<nav class="men" aria-label="面の一覧"><div class="w" id="men">{"".join(f'<a href="#{ID[s]}">{s}</a>' for s in SK)}</div></nav>
+<nav class="men" aria-labelledby="menh"><p class="w" id="menh">読みたい面を押すと、そこへ移動します</p><div class="w" id="men">{"".join(f'<a href="#{"top2" if s=="1面" else ID[s]}">{s}</a>' for s in SK)}</div></nav>
 
 <main>
 <div id="five">{"".join(story(d,s) for s in SK[:k])}</div>
