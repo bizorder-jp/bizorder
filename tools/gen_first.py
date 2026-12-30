@@ -28,9 +28,23 @@ FAQ=[("ファーストジャーナルは無料で読めますか?","はい。す
 ("日経新聞が難しくて続きません。どうすればいいですか?","難しく感じる理由の1つは、知らない言葉が続けて出てくることです。先にやさしい言葉で出来事をつかんでおくと、新聞を開いたときに読める所が増えます。"),
 ("日経新聞は無料で読めますか?","日経電子版は有料ですが、はじめての人には1か月の無料体験があります(2026年12月に確認。条件は公式サイトで確かめてください)。図書館で紙の新聞を読む方法もあります。ファーストジャーナルは日経新聞とは別のサイトで、日経新聞の記事は読めません。"),
 ("新聞の代わりになりますか?","くわしさでは、新聞にかないません。まずはここで土台をつくり、気になった話を元の記事や新聞で読む、という使い方が向いています。")]
-GA="""<script>(function(){var GA_ID='G-ECQHBXRWXS';window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(s);gtag('js',new Date());gtag('config',GA_ID)})();</script>"""
+GA="""<script>(function(){var GA_ID='G-ECQHBXRWXS';window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(s);gtag('js',new Date());gtag('config',GA_ID);document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[rel~="sponsored"]');if(a)gtag('event','ad_click',{ad_name:a.dataset.ad||'',ad_place:'first',transport_type:'beacon'})},true)})();</script>"""
 SIS='<p class="ln"><b>姉妹サイト</b> <a href="/">BizOrder(19業界のビジネスニュース)</a><a href="/fresh/">BizFresh(小売・外食・食品のニュース)</a><a href="/kotoba/">ニュース用語図解</a><a href="/yougo/">ビジネス用語の図解</a><a href="/kyoyo/">教養図解</a><a href="/mba/">社会人MBA比較</a><br><a href="/about.html">運営者情報・プライバシーポリシー・お問い合わせ</a></p>'
 
+# ---- 広告(A8・PR表示)。ニュースの面には出さず、「今日の1問」の下に1か所だけ。リンクと文は BizOrder の index.html(ADS)に載せている物と同じ
+# 新しい広告は、提携の承認を確かめて tools/check_ads.py の台帳に足してから、ここに足す
+ADS={'sikaku':('オンスク.JP(資格の学び放題)','スマホとパソコンで、いろいろな資格の講座を月額で。','4BIK89+4UG10Y+408S+60OXE','www18'),
+'mimi':('audiobook.jp(オーディオブック)','ビジネス書などを、耳で聴いて読めるサービス。','4BIK89+4MPE5U+3CJQ+64RJ6',''),
+'kaiwa':('Bizmates(ビジネス英会話)','ビジネスに特化したオンライン英会話。無料体験レッスンあり。','4BIMKT+DW44XE+2QEI+691UQ',''),
+'eigo':('スタディサプリEnglish ビジネス英語コース','スマホで学べるビジネス英語の講座。','4BIMKT+DWPKJ6+3AQG+TVJ4Y',''),
+'ai':('PLAUD NOTE(AIボイスレコーダー)','会議や商談を録音して、文字起こしと要約まで自動で。','4BIK89+555TWY+5J4W+5YZ76','www15')}
+# 特集の曜日テーマ(月〜日)に合わせて3つ
+ADW=[('sikaku','mimi','eigo'),('ai','sikaku','kaiwa'),('ai','eigo','mimi'),('mimi','kaiwa','sikaku'),('mimi','eigo','ai'),('sikaku','kaiwa','mimi'),('mimi','sikaku','eigo')]
+def ads(d):
+    li=''
+    for k in ADW[jd(d['date'])[3]]:
+        t,x,c,g=ADS[k];li+=f'<li><a href="https://px.a8.net/svt/ejp?a8mat={c}" target="_blank" rel="nofollow sponsored noopener" data-ad="{E(t)}"><b>{E(t)}</b><span>{E(x)}</span></a>'+(f'<img src="https://{g}.a8.net/0.gif?a8mat={c}" width="1" height="1" alt="">' if g else '')+'</li>'
+    return f'<aside class="ads" aria-label="広告"><div class="w"><p><b>PR</b> 仕事と学びに役立つサービス</p><ul>{li}</ul><p class="s">この欄は広告です。広告の有無で、記事の中身は変えません。</p></div></aside>\n'
 def jd(d):
     y,m,x=map(int,d.split('-'));w=datetime.date(y,m,x).weekday();return y,m,x,w
 def long(d): y,m,x,w=jd(d);return f'{y}年{m}月{x}日'
@@ -110,7 +124,7 @@ def index(d,past):
 <div id="toku">{story(d,"特集")}</div>
 <div id="more">{"".join(story(d,s) for s in SK[k+1:])}</div>
 <section class="qz"><div class="w" id="quiz">{qz}</div></section>
-
+{ads(d)}
 <section class="tr" aria-labelledby="trh"><div class="w"><div class="trt"><div><h2 id="trh">今日の記録</h2><p id="trp"></p></div><p id="trn" aria-hidden="true"></p></div><nav id="trail" aria-label="今日の面と、読んだかどうか"></nav></div></section>
 <section class="end"><div class="w"><div id="day"></div><div id="shi"></div></div></section>
 
