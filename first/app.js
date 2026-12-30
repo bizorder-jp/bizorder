@@ -126,14 +126,14 @@ else if(b=q('[data-a]'))act(b);
 else if(b=q('[data-x]'))b.closest('dialog').close();
 else if(e.target.tagName==='DIALOG')e.target.close();
 else if(b=q('#del')){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='もう一度押すと、すべて消えます'}else{DL={'*':Date.now()};SV=[];put(KS,SV);put(KD,DL);later();marks();form()}}});
-// 紙面を送る。スマホは端末の共有の画面(LINEなど)を開き、使えない所ではリンクをコピーする。ホーム画面から開いた人には、追加の案内を出さない
+// ホーム画面から開いた人には、追加の案内を出さない
 if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)$('hm').hidden=true;
-const touch=matchMedia('(pointer: coarse)').matches&&!!navigator.share;
-if(!touch)$('shb').textContent='リンクをコピーする';
-$('shb').addEventListener('click',async()=>{const url='https://bizorder.jp/first/?utm_source=share&utm_medium=button',text=`${E.label}のニュース「${A[0].h}」`;
-try{if(touch)await navigator.share({title:'ファーストジャーナル',text,url});else{await navigator.clipboard.writeText(`${text}\n${url}`);toast('リンクをコピーしました')}window.gtag?.('event','share',{method:touch?'sheet':'copy',content_type:'first'})}
-catch(e){if(e.name!=='AbortError')toast('送れませんでした。画面の上のURLをコピーしてください')}});
-go();
+// 共有。形はニュース用語図解と同じ
+const SU='https://bizorder.jp/first/?utm_source=share&utm_medium=button',SX=`${E.label}のニュース「${A[0].h}」 #ファーストジャーナル`,SF=SX+'\n'+SU,en=encodeURIComponent;
+$('shr').innerHTML=`<button class="sbtn" data-h="sheet">共有…</button><a class="sbtn sx" data-h="x" href="https://x.com/intent/post?text=${en(SX)}&url=${en(SU)}" target="_blank" rel="noopener">Xでポスト</a><a class="sbtn sl" data-h="line" href="https://line.me/R/share?text=${en(SF)}" target="_blank" rel="noopener">LINEで送る</a><button class="sbtn" data-h="copy"><span class="slong">リンクを</span>コピー</button>`;
+const cp=()=>(navigator.clipboard?navigator.clipboard.writeText(SF):Promise.reject()).then(()=>toast('リンクをコピーしました'),()=>toast(SU));
+$('shr').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const h=b.dataset.h;window.gtag?.('event','share',{method:h,content_type:'first'});
+if(h==='copy'||h==='sheet'&&!navigator.share)cp();else if(h==='sheet')navigator.share({text:SX,url:SU}).catch(e=>{if(e?.name!=='AbortError')cp()})});
 const bar=document.querySelector('#pg i');
 function sc(){bar.style.width=Math.max(0,Math.min(100,scrollY/(document.documentElement.scrollHeight-innerHeight)*100))+'%'}
 addEventListener('scroll',sc,{passive:true});addEventListener('resize',sc);

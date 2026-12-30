@@ -215,6 +215,11 @@ footer .ln{margin-top:26px;font-size:14px;line-height:2}footer .ln a{margin-righ
 @media(max-width:760px){.dan .dn b{font-size:31px}.dan ol{grid-template-columns:repeat(3,1fr);gap:10px 4px}}#ac .dan{margin:18px 0 10px}#ac .dan ol{grid-template-columns:repeat(3,1fr);gap:10px 4px}
 
 /* 紙面を送る・ホーム画面の案内(案内はスマホとタブレットだけ) */
-.sh{padding-block:clamp(44px,6vw,76px);border-top:1px solid var(--line)}.sh .w{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px clamp(32px,6vw,84px);align-items:start}.sh h2{font-size:clamp(23px,3vw,30px);line-height:1.5}.sh h3{font-size:18px;line-height:1.6;font-weight:600}.sh p{font-size:14.5px;line-height:1.9;color:var(--sub);margin-top:8px}.sh p b{color:var(--ink)}.sh .pb{max-width:320px}#hm{display:none}
+.sh{padding-block:clamp(44px,6vw,76px);border-top:1px solid var(--line)}.sh .w{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px clamp(32px,6vw,84px);align-items:start}.sh h2{font-size:clamp(23px,3vw,30px);line-height:1.5}.sh h3{font-size:18px;line-height:1.6;font-weight:600}.sh p{font-size:14.5px;line-height:1.9;color:var(--sub);margin-top:8px}.sh p b{color:var(--ink)}#hm{display:none}
 @media(pointer:coarse){#hm:not([hidden]){display:block}}
-@media(max-width:760px){.sh .w{grid-template-columns:minmax(0,1fr)}.sh .pb{max-width:none}}
+@media(max-width:760px){.sh .w{grid-template-columns:minmax(0,1fr)}}
+.share{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin-top:18px;text-align:left}
+.slab{font-weight:700;font-size:15px;color:var(--ink);white-space:nowrap;margin-right:4px}
+.sbtn{flex:1 1 auto;white-space:nowrap;text-align:center;padding:9px 8px;border-radius:999px;font-family:inherit;font-size:14px;font-weight:600;text-decoration:none;background:var(--bg);color:var(--ink);border:1px solid #d1d5db;line-height:1.3;cursor:pointer}
+.sbtn.sx{background:#000;color:#fff;border-color:#000}.sbtn.sl{background:#06c755;color:#fff;border-color:#06c755}
+@media(max-width:480px){.share{gap:5px}.slab{display:none}.sbtn{padding:9px 6px;font-size:13px}.slong{display:none}}

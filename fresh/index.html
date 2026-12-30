@@ -195,10 +195,11 @@ main{padding:0 0 24px}
 .ab{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
 .ab button{border:1px solid var(--ln);background:var(--bg);color:var(--ink);padding:0 12px;min-height:36px;font-size:13px}
 .ab button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
-.shr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;width:100%}
-.shr a,.shr button{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);font-size:13px;text-decoration:none}
-.shr .sx{background:#000;color:#fff;border-color:#000}.shr .sl{background:#06c755;color:#fff;border-color:#06c755}
-.shr input{flex:1 1 100%;height:36px;font-size:13px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);padding:0 8px}
+.share{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;border-top:1px solid var(--ln);margin-top:12px;padding-top:12px;text-align:left}
+.slab{font-weight:700;font-size:15px;color:var(--ink);white-space:nowrap;margin-right:4px}
+.sbtn{flex:1 1 auto;white-space:nowrap;text-align:center;padding:9px 8px;border-radius:999px;font-family:inherit;font-size:14px;font-weight:600;text-decoration:none;background:var(--bg);color:var(--ink);border:1px solid #d1d5db;line-height:1.3;cursor:pointer}
+.sbtn.sx{background:#000;color:#fff;border-color:#000}.sbtn.sl{background:#06c755;color:#fff;border-color:#06c755}
+@media(max-width:480px){.share{gap:5px}.slab{display:none}.sbtn{padding:9px 6px;font-size:13px}.slong{display:none}}
 .hit{animation:hit 2s ease}@keyframes hit{from{background:color-mix(in srgb,var(--ac) 22%,transparent)}to{background:transparent}}
 .sheet{position:fixed;inset:0;z-index:50;display:none;background:rgba(0,0,0,.5);align-items:flex-end;justify-content:center}
 .sheet.on{display:flex}
@@ -325,7 +326,7 @@ const old=a=>!!(a&&(a.b||a.wk)&&SEEN[a.id]&&Date.now()-SEEN[a.id]>OLDH*36e5);
 const isNew=a=>PREV&&!SEEN[a.id];
 function seen(id){if(SEEN[id])return;SEEN[id]=Date.now();clearTimeout(snT);snT=setTimeout(()=>{const lim=Date.now()-8*864e5;for(const k in SEEN)if(SEEN[k]<lim)delete SEEN[k];try{localStorage.setItem('bm-sn',JSON.stringify(SEEN))}catch(e){}},800)}
 let PICK={top:null,t2:[]};
-const acts=a=>{REG[a.id]=a;if(!a.wk&&!old(a))seen(a.id);const on=isSv(a.id);return `<div class="ab" id="ab-${a.id}"><button data-sv="${a.id}" aria-pressed="${on}">${on?'保存済み':'保存'}</button><button data-sh="${a.id}" aria-expanded="false">共有</button></div>`};
+const acts=a=>{REG[a.id]=a;if(!a.wk&&!old(a))seen(a.id);const on=isSv(a.id);return `<div class="ab" id="ab-${a.id}"><button data-sv="${a.id}" aria-pressed="${on}">${on?'保存済み':'保存'}</button></div>${shRow(a)}`};
 const lead=(a,cls,openW)=>`<article class="${cls}" id="a-${a.id}"${S.read[a.id]?' data-rd':''}><div>${tags(a)}${rd(a)}</div><h3>${esc(a.h)}</h3>
 <div class="meta">${esc(a.m)}・${md(a.d)}${trm(a)}</div><p>${esc(a.s)}</p>
 <div class="bt">${openW?'':`<button data-o="${a.id}">ワケを読む</button>`}<a href="${esc(a.u)}" ${TG()}>元記事 ›</a></div>${acts(a)}
@@ -449,23 +450,12 @@ function toggleSave(id){
   toast(k>=0?'保存を外しました':'保存しました(わたしの記録で見られます)');
   if(document.body.classList.contains('me'))me();
 }
-/* 共有:BizOrderと同じ形(共有…/Xでポスト/LINEで送る/リンクをコピー)を1行で */
-function share(b){
-  const box=b.closest('.ab'),old=box.querySelector('.shr');
-  if(old){old.remove();b.setAttribute('aria-expanded','false');return}
-  const a=REG[b.dataset.sh];if(!a)return;
-  const url=SITE+'#a-'+a.id,ttl=a.h+' | BizFresh',en=encodeURIComponent;
-  const d=document.createElement('div');d.className='shr';
-  d.innerHTML=(navigator.share?'<button type="button" data-ss="n">共有…</button>':'')
-    +`<a class="sx" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${en(ttl)}&url=${en(url)}">Xでポスト</a>`
-    +`<a class="sl" target="_blank" rel="noopener" href="https://social-plugins.line.me/lineit/share?url=${en(url)}">LINEで送る</a>`
-    +'<button type="button" data-ss="c">リンクをコピー</button>';
-  d.addEventListener('click',e=>{const x=e.target.closest('[data-ss]');if(!x)return;
-    if(x.dataset.ss==='n')navigator.share({title:ttl,url}).catch(()=>{});
-    else{const fb=()=>{if(d.querySelector('input'))return;const i=document.createElement('input');i.value=url;i.readOnly=true;d.appendChild(i);i.select();toast('リンクを選びました。コピーしてください')};
-      try{navigator.clipboard.writeText(url).then(()=>toast('リンクをコピーしました'),fb)}catch(er){fb()}}});
-  box.appendChild(d);b.setAttribute('aria-expanded','true');
-}
+/* 共有(運営指示)。形はニュース用語図解と同じ。リンクはその記事を直接開く */
+const shU=a=>SITE+'?utm_source=share&utm_medium=button#a-'+a.id,shT=a=>a.h+' | BizFresh';
+const shRow=a=>{const t=encodeURIComponent(shT(a)),u=shU(a);return `<div class="share"><span class="slab">この記事を共有</span><button class="sbtn" data-ss="sheet" data-si="${a.id}">共有…</button><a class="sbtn sx" data-ss="x" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${t}&url=${encodeURIComponent(u)}">Xでポスト</a><a class="sbtn sl" data-ss="line" target="_blank" rel="noopener" href="https://line.me/R/share?text=${encodeURIComponent(shT(a)+'\n'+u)}">LINEで送る</a><button class="sbtn" data-ss="copy" data-si="${a.id}"><span class="slong">リンクを</span>コピー</button></div>`};
+function share(b){const m=b.dataset.ss;if(window.gtag)gtag('event','share',{method:m,content_type:'fresh'});const a=REG[b.dataset.si];if(!a)return;
+  const cp=()=>(navigator.clipboard?navigator.clipboard.writeText(shT(a)+'\n'+shU(a)):Promise.reject()).then(()=>toast('リンクをコピーしました'),()=>toast(shU(a)));
+  if(m==='sheet'&&navigator.share)navigator.share({text:shT(a),url:shU(a)}).catch(e=>{if(e&&e.name!=='AbortError')cp()});else cp()}
 function openAcc(why){accMode=why==='menu'?'menu':why==='save'?'signup':'login';drawAcc(why);$('acc').classList.add('on')}
 function drawAcc(why){
   const note='<p class="hint">BizOrderと同じアカウントで使えます。どの方法でログインしても、保存した記事は別の端末でも見られます。</p>';
@@ -579,7 +569,7 @@ document.addEventListener('click',e=>{
   if(b.id==='stb'){openSet();return}
   if(b.dataset.shun){showShun();return}
   if(b.dataset.sv){toggleSave(b.dataset.sv);return}
-  if(b.dataset.sh){share(b);return}
+  if(b.dataset.ss){share(b);return}
   if(b.id==='acb'){openAcc(ACC?'menu':'login');return}
   if(b.id==='svb'){showSaved();return}
   if(b.dataset.ac==='open'&&!b.closest('#acc')){openAcc('login');return}
@@ -625,7 +615,7 @@ fetch('weeks.json').then(r=>r.json()).then(j=>{WK=j;if(D.items.length)paper();
   (function wait(){if(document.getElementById('sp'))setTimeout(wait,200);else setTimeout(showShun,300)})()}).catch(()=>{});
 /* 記事エリアを左右にスワイプすると隣の面へ(BizOrderと同じ:70px以上・横が縦の2倍以上・0.7秒以内) */
 (()=>{let sx=0,sy=0,t0=0,ok=false;const M=document.querySelector('main');if(!M)return;
-M.addEventListener('touchstart',e=>{const t=e.touches[0];ok=e.touches.length===1&&!e.target.closest('input,textarea,select,.chips,.shr,.scroll,[contenteditable]');sx=t.clientX;sy=t.clientY;t0=Date.now()},{passive:true});
+M.addEventListener('touchstart',e=>{const t=e.touches[0];ok=e.touches.length===1&&!e.target.closest('input,textarea,select,.chips,.share,.scroll,[contenteditable]');sx=t.clientX;sy=t.clientY;t0=Date.now()},{passive:true});
 M.addEventListener('touchend',e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
   if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*2||Date.now()-t0>700)return;
   const bs=[...$('nav').querySelectorAll('button')];const i=bs.findIndex(b=>b.classList.contains('on'));

@@ -86,7 +86,7 @@ else if(d.i!==undefined){var hh=b.querySelector('h2,h3'),tg=b.querySelector('.ta
 <script>
 /* 起動画面:1回の訪問(タブを閉じるまで)で1度だけ。最短4.1秒見せ、記事の読み込みが済み、本数が数え始めてから3.3秒たったら消す。最長5.8秒。タップで閉じる */
 (function(){var sp=document.getElementById('splash');if(!sp)return;
-try{if(sessionStorage.getItem('bt-splash')){sp.remove();return}sessionStorage.setItem('bt-splash','1')}catch(e){}
+try{if(sessionStorage.getItem('bt-splash')||/^#n-/.test(location.hash)){sp.remove();return}sessionStorage.setItem('bt-splash','1')}catch(e){}
 /* 本数:いま載せている記事の総数を、0から数え上げて出す(2026-12-15 運営決定)。その下に「うち新着○本」=記事が10本以上そろっている一番新しい日の本数(深夜の更新で日付が変わった直後の数本だけの日は飛ばす)。読み込めないときは本数の欄を出さない */
 var nAt=0;
 /* 記事データは1回だけ取りに行き、下の記事一覧と分け合う(window.__nj)。数え上げは、記事一覧の組み立てと書体の読み込みが落ち着いてから始める(途中で重い処理が割り込むと、数字が止まって見えるため)。待つのは最長2.6秒 */
@@ -354,6 +354,11 @@ a.logo{color:inherit;text-decoration:none;cursor:pointer}
 .pane ul li{margin-bottom:6px}
 .ph{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:20px}
+.share{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;border-top:1px solid var(--line);margin-top:12px;padding-top:12px;text-align:left}
+.slab{font-weight:700;font-size:15px;color:var(--ink);white-space:nowrap;margin-right:4px}
+.sbtn{flex:1 1 auto;white-space:nowrap;text-align:center;padding:9px 8px;border-radius:999px;font-family:inherit;font-size:14px;font-weight:600;text-decoration:none;background:var(--bg);color:var(--ink);border:1px solid #d1d5db;line-height:1.3;cursor:pointer}
+.sbtn.sx{background:#000;color:#fff;border-color:#000}.sbtn.sl{background:#06c755;color:#fff;border-color:#06c755}
+@media(max-width:480px){.share{gap:5px}.slab{display:none}.sbtn{padding:9px 6px;font-size:13px}.slong{display:none}}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 20px}
 .acts button{height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:var(--bg);font-size:15px}
 .acts .btnl{display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:22px;text-decoration:none;font-size:15px}
@@ -723,6 +728,14 @@ function adPick(n,fw){const ok=a=>fw?a.f:1;const m=ADS.filter(a=>ok(a)&&a.k.leng
 function adHtml(a){return a?`<li class="adl"><a href="${a.u}" target="_blank" rel="nofollow sponsored noopener" data-ad="${esc(a.t)}"><span class="pr">PR</span><span><b>${esc(a.t)}</b>${a.d?`<small>${esc(a.d)}</small>`:''}</span><span class="go">見る ›</span></a>${a.n?`<p class="adn">${esc(a.n)}</p>`:''}${a.g?`<img src="${a.g}" width="1" height="1" alt="" style="position:absolute;border:0;opacity:0">`:''}</li>`:''}
 function render(){renderNav();renderMain();renderSide();renderLearn()}
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',1800)}
+// 記事ごとの共有(運営指示)。形はニュース用語図解と同じ。リンクはその記事を直接開く(記事の印は見出しから作る)
+const nid=t=>{let h=5381,g=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h=h*33^c;g=g*31^c}return (h>>>0).toString(36)+(g>>>0).toString(36)};
+const shU=a=>'https://bizorder.jp/?utm_source=share&utm_medium=button#n-'+nid(a[3]),shT=a=>a[3]+' | BizOrder';
+function shRow(a){const u=shU(a);return `<div class="share"><span class="slab">この記事を共有</span><button class="sbtn" data-ss="sheet">共有…</button><a class="sbtn sx" data-ss="x" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(shT(a))}&url=${encodeURIComponent(u)}">Xでポスト</a><a class="sbtn sl" data-ss="line" target="_blank" rel="noopener" href="https://line.me/R/share?text=${encodeURIComponent(shT(a)+'\n'+u)}">LINEで送る</a><button class="sbtn" data-ss="copy"><span class="slong">リンクを</span>コピー</button></div>`}
+function share(e,a){const b=e.target.closest('[data-ss]');if(!b)return;const m=b.dataset.ss;if(window.gtag)gtag('event','share',{method:m,content_type:'bizorder'});
+  const cp=()=>(navigator.clipboard?navigator.clipboard.writeText(shT(a)+'\n'+shU(a)):Promise.reject()).then(()=>toast('リンクをコピーしました'),()=>toast(shU(a)));
+  if(m==='sheet'&&navigator.share)navigator.share({text:shT(a),url:shU(a)}).catch(x=>{if(x&&x.name!=='AbortError')cp()});else if(m==='sheet'||m==='copy')cp()}
+function deep(){const m=/^#n-(\w+)$/.exec(location.hash);if(!m)return;const i=AL().findIndex(a=>nid(a[3])===m[1]);if(i>=0)open(i);else toast('この記事は、掲載の期間が終わりました')}
 function open(i){
   if(!$('sheet').classList.contains('on')||$('pane').dataset.i!=String(i)){learn(i,1);renderLearn()}
   $('pane').dataset.i=i;
@@ -732,7 +745,7 @@ function open(i){
   $('pane').innerHTML=`<div class="ph"><span class="meta">${esc(IN(a[0]).n)} › ${esc(midN(a[0],a[1]))}</span><button class="x" id="close" aria-label="閉じる">×</button></div>
   <h2>${esc(a[3])}</h2>${metaHtml(a,i)}
   <div class="sum"><b>要約</b><p>${linkify(a[7],i)}</p>${kwChips(a,i)}<small>色の付いた言葉を押すと、関連する記事が出てきます。見出しと要約は編集部が元記事をもとにまとめたものです。</small></div>
-  <div class="acts"><a class="pri btnl" href="${esc(a[6])}" target="${UI.blank?'_blank':'_self'}" rel="noopener">元記事を読む</a><button id="sv" aria-pressed="${on}">${on?'保存済み':ACC?'保存する':'ログインして保存'}</button><button id="shb" aria-expanded="false">共有</button></div><div id="shx"></div>
+  <div class="acts"><a class="pri btnl" href="${esc(a[6])}" target="${UI.blank?'_blank':'_self'}" rel="noopener">元記事を読む</a><button id="sv" aria-pressed="${on}">${on?'保存済み':ACC?'保存する':'ログインして保存'}</button></div>${shRow(a)}
   ${noteHtml(a,i)}
   <div id="relk" class="rel"></div>
   <p style="margin:6px 0 0"><b>読みごたえ</b></p>${depHtml(a,i)}
@@ -741,7 +754,7 @@ function open(i){
   if(a[9]){markFw(a[9].f);(a[9].t||[]).forEach(markTm)}
   $('sheet').classList.add('on');$('close').focus();
   $('close').onclick=close;
-  $('shb').onclick=()=>{const x=$('shx');if(x.firstChild){x.innerHTML='';$('shb').setAttribute('aria-expanded','false');return}const u='https://bizorder.jp/ind/'+a[0]+'.html';if(window.bzShareBar){x.appendChild(bzShareBar(a[3]+'|BizOrder('+IN(a[0]).n+'のニュース)',u));$('shb').setAttribute('aria-expanded','true')}};
+  $('pane').querySelector('.share').onclick=e=>share(e,a);
   $('sv').onclick=()=>{if(!ACC){close();openAcc('save',i);return}const k=saved.indexOf(i);if(k>=0)saved.splice(k,1);else{saved.push(i);learn(i,2);renderLearn()}storeSaved();toast(k>=0?'保存を外しました':'保存しました');open(i);renderNav();if(S.saved)renderMain()};
 }
 // 要約の中の業界キーワードをリンクにする(ほかの記事にも出てくる言葉だけ)
@@ -898,7 +911,7 @@ function openIb(k){
   $('sheet').classList.add('on');$('close').onclick=close;
 }
 function close(){$('sheet').classList.remove('on')}
-window.__goInd=k=>goInd(k);$('onlyg').addEventListener('click',()=>{S.only=!S.only;render();window.scrollTo({top:0})});window.__isInd=k=>isInd(k)||k==='kw'||k==='learn'||k==='flash';
+window.__goInd=k=>goInd(k);$('onlyg').addEventListener('click',()=>{S.only=!S.only;render();window.scrollTo({top:0})});window.__deep=deep;window.__isInd=k=>isInd(k)||k==='kw'||k==='learn'||k==='flash';
 function goInd(k){if(S.q){S.q='';$('q').value=''}S.ind=k;try{localStorage.setItem('bt-lastind',k)}catch(e){};S.mid=-1;S.sub=-1;S.ik='';S.iq='';S.saved=false;S.hist=false;S.sort='new';close();render();window.scrollTo({top:0})}
 new MutationObserver(()=>{$('pane').scrollTop=0}).observe($('pane'),{childList:true});
 /* PC:横に長いタブの列を、マウスでつかんで左右に動かす(スマホは指のスワイプで動くため対象外)。長押し中の並べ替えとは別の動き。2026-12-15 */
@@ -1168,7 +1181,8 @@ $('q').addEventListener('input',e=>{const v=e.target.value.trim();if(!v){if(S.q)
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#qx'))qExit()});
 $('iq').addEventListener('input',e=>{S.iq=e.target.value.trim();if(S.iq)S.sort='deep';render()});
 render();
-if(!P&&!(function(){try{return localStorage.getItem('hs-skip')}catch(e){return null}})())openSet(true);
+// 共有リンクで来た人には、初回の設定を出さず記事を先に見せる(次に開いたときに出る)
+if(!/^#n-/.test(location.hash)&&!P&&!(function(){try{return localStorage.getItem('hs-skip')}catch(e){return null}})())openSet(true);
 $('upd').textContent=UPD||'';
 };
 const gj=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
@@ -1177,6 +1191,7 @@ Promise.all([window.__nj?window.__nj.catch(()=>gj('news.json')):gj('news.json'),
   try{const seen=JSON.parse(localStorage.getItem('bt-seen')||'null'),urls=d.items.map(x=>x[6]);
     if(UI.newn&&seen&&seen.u!==d.updated){const old=new Set(seen.l||[]);const n=urls.filter(u=>!old.has(u)).length;if(n>0)setTimeout(()=>{const t=document.getElementById('toast');if(t){t.textContent='前回から新しい記事が'+n+'件増えました';t.style.display='block';setTimeout(()=>t.style.display='none',3500)}},800)}
     localStorage.setItem('bt-seen',JSON.stringify({u:d.updated,l:urls}))}catch(e){}
+  try{window.__deep();addEventListener('hashchange',window.__deep)}catch(e){}
   notifLoop(d.updated)}).catch(()=>{document.getElementById('heroBox').innerHTML='<div class="empty">ニュースを読み込めませんでした。少し時間をおいて開き直してください。</div>'});
 }
 
