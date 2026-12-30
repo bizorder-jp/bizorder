@@ -106,7 +106,7 @@ def nid(t):
 def body(a):
     src=f'<p class="s"><a href="{E(a["s"][1])}" target="_blank" rel="noopener">元の記事 {E(a["s"][0])}</a></p>' if a.get('s') else ''
     r=E(a['w2']) if a.get('w2') else '<b>背景</b> '+why(a,mark)
-    return f'<div class="tx" id="n-{nid(a["h"])}"><p>{mark(a["e"])}</p><p>{r}</p><p><b>今後</b> {E(a["f"])}。</p><div class="ac">{src}<button class="sb" data-s="{E(a["h"])}"><svg class="ic" viewBox="0 0 14 17" aria-hidden="true"><path d="M1.5 1.5h11v14L7 11.4 1.5 15.5z"/></svg><span>保存する</span></button></div></div><div class="share" data-sh="{E(a["h"])}"></div>'
+    return f'<div class="tx" id="n-{nid(a["h"])}"><p>{mark(a["e"])}</p><p>{r}</p><p><b>今後</b> {E(a["f"])}。</p><div class="ac">{src}<span class="ag"><button class="so" aria-expanded="false"><svg class="ic g" viewBox="0 0 17 17" aria-hidden="true"><path d="M8.5 11V1.5M5 4.8l3.5-3.3L12 4.8M4.5 7.5H2.5v8h12v-8h-2"/></svg>共有</button><button class="sb" data-s="{E(a["h"])}"><svg class="ic" viewBox="0 0 14 17" aria-hidden="true"><path d="M1.5 1.5h11v14L7 11.4 1.5 15.5z"/></svg><span>保存する</span></button></span></div></div><div class="share" data-sh="{E(a["h"])}" hidden></div>'
 def talk(a): return f'<div class="tk"><p>話せるひとこと</p><p>{E(a["k"])}</p></div>' if a.get('k') else ''
 def rb(s): return f'<button class="rd" data-r="{s}" aria-pressed="false"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.6"/><path d="M6 10.4l2.8 2.8L14.2 7.6"/></svg><span>{s if s in ("1面","特集") else s+"の面"}を読んだ</span></button>'
 def story(d,s):
@@ -155,7 +155,7 @@ def index(d,past):
 <section class="qz"><div class="w" id="quiz">{qz}</div></section>
 
 <section class="tr" aria-labelledby="trh"><div class="w"><div class="trt"><div><h2 id="trh">今日の記録</h2><p id="trp"></p></div><p id="trn" aria-hidden="true"></p></div><nav id="trail" aria-label="今日の面と、読んだかどうか"></nav><div id="dan"></div></div></section>
-<section class="sh" aria-labelledby="shh"><div class="w"><div><h2 id="shh">この紙面を共有する</h2><p>同期や後輩と同じニュースを読むと、話のきっかけになります。</p><div class="share" id="shr"></div></div><div id="hm"><h3>毎朝読むなら、ホーム画面に</h3><p><b>iPhone</b> Safariの共有ボタン(四角と上向きの矢印)を押し、「ホーム画面に追加」を選びます。共有ボタンが見えないときは、「…」の中にあります。</p><p><b>Android</b> Chromeの右上の「︙」を押し、「ホーム画面に追加」を選びます。「アプリをインストール」と出る端末もあります。</p></div></div></section>
+<section class="sh" aria-labelledby="shh"><div class="w"><div><h2 id="shh">この紙面を共有する</h2><p>同期や後輩と同じニュースを読むと、話のきっかけになります。</p><button class="so" aria-expanded="false"><svg class="ic g" viewBox="0 0 17 17" aria-hidden="true"><path d="M8.5 11V1.5M5 4.8l3.5-3.3L12 4.8M4.5 7.5H2.5v8h12v-8h-2"/></svg>共有する</button><div class="share" id="shr" hidden></div></div><div id="hm"><h3>毎朝読むなら、ホーム画面に</h3><p><b>iPhone</b> Safariの共有ボタン(四角と上向きの矢印)を押し、「ホーム画面に追加」を選びます。共有ボタンが見えないときは、「…」の中にあります。</p><p><b>Android</b> Chromeの右上の「︙」を押し、「ホーム画面に追加」を選びます。「アプリをインストール」と出る端末もあります。</p></div></div></section>
 <section class="end"><div class="w"><div id="day"></div><div id="shi"></div></div></section>
 
 </main>
