@@ -222,4 +222,5 @@ footer .ln{margin-top:26px;font-size:14px;line-height:2}footer .ln a{margin-righ
 .slab{font-weight:700;font-size:15px;color:var(--ink);white-space:nowrap;margin-right:4px}
 .sbtn{flex:1 1 auto;white-space:nowrap;text-align:center;padding:9px 8px;border-radius:999px;font-family:inherit;font-size:14px;font-weight:600;text-decoration:none;background:var(--bg);color:var(--ink);border:1px solid #d1d5db;line-height:1.3;cursor:pointer}
 .sbtn.sx{background:#000;color:#fff;border-color:#000}.sbtn.sl{background:#06c755;color:#fff;border-color:#06c755}
-@media(max-width:640px){.share{gap:5px}.slab{display:none}.sbtn{padding:9px 6px;font-size:13px}.slong{display:none}}
+@media(max-width:1080px){.share{gap:5px}.slab{display:none}.sbtn{padding:9px 6px;font-size:13px}.slong{display:none}}
+.slab:empty{display:none}.ar .share{margin:4px 0 26px}.db .share{margin:0 0 20px}.db .slab{display:none}

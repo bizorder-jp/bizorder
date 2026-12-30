@@ -92,10 +92,21 @@ def check(d):
 # ---- 今日の紙面(画面の形は first/app.js の body() と同じにする)
 def mark(s): return re.sub(r'\[(.+?)\]',lambda m:f'<button class="t" data-t="{E(m[1])}" aria-expanded="false">{E(m[1])}</button>',E(s))
 def why(a,f): return f(a['w'])+('です' if re.search('(から|ため)$',a['w']) else '')+'。'
+def nid(t):
+    """記事の印(見出しから作る)。first/app.js の nid と同じ計算"""
+    h,g=5381,52711;u=t.encode('utf-16-le')
+    for i in range(0,len(u),2):
+        c=u[i]|u[i+1]<<8;h=(h*33^c)&0xffffffff;g=(g*31^c)&0xffffffff
+    def b(n):
+        r=''
+        while True:
+            n,m=divmod(n,36);r='0123456789abcdefghijklmnopqrstuvwxyz'[m]+r
+            if not n: return r
+    return b(h)+b(g)
 def body(a):
     src=f'<p class="s"><a href="{E(a["s"][1])}" target="_blank" rel="noopener">元の記事 {E(a["s"][0])}</a></p>' if a.get('s') else ''
     r=E(a['w2']) if a.get('w2') else '<b>背景</b> '+why(a,mark)
-    return f'<div class="tx"><p>{mark(a["e"])}</p><p>{r}</p><p><b>今後</b> {E(a["f"])}。</p><div class="ac">{src}<button class="sb" data-s="{E(a["h"])}"><svg class="ic" viewBox="0 0 14 17" aria-hidden="true"><path d="M1.5 1.5h11v14L7 11.4 1.5 15.5z"/></svg><span>保存する</span></button></div></div>'
+    return f'<div class="tx" id="n-{nid(a["h"])}"><p>{mark(a["e"])}</p><p>{r}</p><p><b>今後</b> {E(a["f"])}。</p><div class="ac">{src}<button class="sb" data-s="{E(a["h"])}"><svg class="ic" viewBox="0 0 14 17" aria-hidden="true"><path d="M1.5 1.5h11v14L7 11.4 1.5 15.5z"/></svg><span>保存する</span></button></div></div><div class="share" data-sh="{E(a["h"])}"></div>'
 def talk(a): return f'<div class="tk"><p>話せるひとこと</p><p>{E(a["k"])}</p></div>' if a.get('k') else ''
 def rb(s): return f'<button class="rd" data-r="{s}" aria-pressed="false"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.6"/><path d="M6 10.4l2.8 2.8L14.2 7.6"/></svg><span>{s if s in ("1面","特集") else s+"の面"}を読んだ</span></button>'
 def story(d,s):
@@ -172,7 +183,7 @@ def dayp(d,prv,nxt):
         for a in [a for a in A if a['sec']==s]:
             r=E(a['w2']) if a.get('w2') else '<b>背景</b> '+why(a,plain)
             src=f'<p class="s"><a href="{E(a["s"][1])}" target="_blank" rel="noopener">元の記事 {E(a["s"][0])}</a></p>' if a.get('s') else ''
-            out+=f'<article><h3>{E(a["h"])}</h3><p>{plain(a["e"])}</p><p>{r}</p><p><b>今後</b> {E(a["f"])}。</p>{src}</article>'
+            out+=f'<article id="n-{nid(a["h"])}"><h3>{E(a["h"])}</h3><p>{plain(a["e"])}</p><p>{r}</p><p><b>今後</b> {E(a["f"])}。</p>{src}</article>'
     T=''.join(f'<dt>{E(k)}</dt><dd>{E(v[0])}。{E(v[1])}。'+(f' <a href="/kw/{v[2]}.html">{E(k)}をくわしく</a>' if len(v)>2 else '')+'</dd>' for k,v in d['terms'].items())
     nav=' '.join(f'<a href="{z["date"]}.html">{lab} {jd(z["date"])[1]}月{jd(z["date"])[2]}日</a>' for lab,z in(('前の日',prv),('次の日',nxt)) if z)
     return head(t,desc,p,g,'article',rel='../')+f'''<body><p class="ph" data-edge>難しいニュースを、難しいままにしない。</p>
