@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """ファーストジャーナル(/first/)を、紙面のデータから作る。
 使い方: python3 tools/gen_first.py   (何度動かしても同じ結果)
+公開した first/data/日付.json は消さない・見出し h を変えない(読者が保存した古い記事の本文を、ここから戻すため)
         --short を付けると、本数が足りない面があっても作る(手をつくしても集まらない日だけ)
 入力: first/data/YYYY-MM-DD.json(1日1つ。いちばん新しい日付が今日の紙面)
 出力: first/index.html=今日の紙面 / first/d/YYYY-MM-DD.html=前の日までの紙面 / first/d/index.html=紙面の一覧 / sitemap.xml の /first/ の行
@@ -123,7 +124,7 @@ def index(d,past):
 <div id="more">{"".join(story(d,s) for s in SK[k+1:])}</div>
 <section class="qz"><div class="w" id="quiz">{qz}</div></section>
 
-<section class="tr" aria-labelledby="trh"><div class="w"><div class="trt"><div><h2 id="trh">今日の記録</h2><p id="trp"></p></div><p id="trn" aria-hidden="true"></p></div><nav id="trail" aria-label="今日の面と、読んだかどうか"></nav></div></section>
+<section class="tr" aria-labelledby="trh"><div class="w"><div class="trt"><div><h2 id="trh">今日の記録</h2><p id="trp"></p></div><p id="trn" aria-hidden="true"></p></div><nav id="trail" aria-label="今日の面と、読んだかどうか"></nav><div id="dan"></div></div></section>
 <section class="end"><div class="w"><div id="day"></div><div id="shi"></div></div></section>
 
 </main>

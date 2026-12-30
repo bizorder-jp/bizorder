@@ -33,14 +33,17 @@ $('trn').innerHTML=`${c}<small> / ${n}面</small>`;$('trail').className=full?'':
 $('trail').innerHTML=F.map(f=>{const on=R.includes(f);return `<a href="#${ID[f]}" class="${f==='1面'?'x1':f==='特集'?'x2':['テック','くらし','文化・スポーツ'].includes(f)?'x3':''}${on?' on':''}" aria-label="${f} ${on?'読みました':'まだ読んでいません'}。${hd(f)}"><span>${on?'✓ ':''}${f}</span><b>${hd(f)}</b></a>`}).join('')}
 // 読んだ記録。日付ごとに、読んだ面を数える(記録は紙面の日付につく)
 const cnt=d=>Object.values(RR[d]||{}).filter(t=>t>0).length,[YY,MM,DD]=DK.split('-').map(Number);
+// 段位。これまでに読んだ日数で決まる
+const tot=()=>Object.keys(RR).filter(d=>cnt(d)).length,dan=()=>D.filter(d=>tot()>=d[1]).pop()[0];
+const rank=()=>{const n=tot(),i=D.findIndex(d=>d[0]===dan()),x=D[i+1];return `<div class="dan"><p class="dl1">あなたの段位</p><p class="dn"><b>${D[i][0]}</b><span>${x?`あと${x[1]-n}日で「${x[0]}」`:'いちばん上の段位です'}</span></p><ol>${D.map((d,k)=>`<li class="${k<=i?'on':''}"${k===i?' aria-current="step"':''}>${d[0]}<small>${d[1]?d[1]+'日':'はじめ'}</small></li>`).join('')}</ol><p class="s">これまでに読んだ日 ${n}日。1日1面でも1日と数えます。休んでも下がりません。</p></div>`};
 function day(){const F=Object.keys(ID).filter(s=>!CF.off.includes(s)),R=F.filter(s=>(RR[DK]||{})[s]>0),c=R.length,all=c===F.length;
 document.querySelectorAll('.rd').forEach(b=>{const on=R.includes(b.dataset.r);b.setAttribute('aria-pressed',on);b.querySelector('span').innerHTML=on?`読みました <small>今日 ${c}/${F.length}面</small>`:`${b.dataset.r==='特集'?'特集':b.dataset.r==='1面'?'1面':b.dataset.r+'の面'}を読んだ`});
 document.querySelectorAll('#men a').forEach(a=>{const on=R.includes(a.textContent);a.classList.toggle('ok',on);on?a.setAttribute('aria-label',a.textContent+' 読みました'):a.removeAttribute('aria-label')});
 const days=Object.keys(RR).filter(d=>cnt(d)),m={};days.forEach(d=>{if(d.slice(0,7)===DK.slice(0,7))m[+d.slice(8)]=cnt(d)});
-const v=Object.values(m),n=v.length,tot=days.length,lv=(d,k)=>(d===DD?all:k>=11)?'l3':k>=5?'l2':'l1',rk=D.filter(d=>tot>=d[1]).pop(),x=D.find(d=>tot<d[1]),gap=(new Date(YY,MM-1,1).getDay()+6)%7,len=new Date(YY,MM,0).getDate();
+const v=Object.values(m),n=v.length,lv=(d,k)=>(d===DD?all:k>=11)?'l3':k>=5?'l2':'l1',gap=(new Date(YY,MM-1,1).getDay()+6)%7,len=new Date(YY,MM,0).getDate();
 trail(F,R,all);
 $('day').innerHTML=`<h2>${MM}月の記録</h2><div class="cal" role="img" aria-label="${MM}月に読んだ日は${n}日">${[...'月火水木金土日'].map(d=>`<span class="h">${d}</span>`).join('')}${'<span></span>'.repeat(gap)}${Array.from({length:len},(_,i)=>`<span class="${m[i+1]?lv(i+1,m[i+1]):i+1===DD?'to':''}">${i+1}</span>`).join('')}</div><p class="lg"><i class="l1"></i>1〜4面<i class="l2"></i>5面以上<i class="l3"></i>全部</p>
-<ul class="rs"><li><b>${n}</b>日読んだ</li><li><b>${v.reduce((a,b)=>a+b,0)}</b>面読んだ</li><li><b>${Object.entries(m).filter(e=>lv(+e[0],e[1])==='l3').length}</b>回全部読んだ</li></ul><p>これまでに読んだのは${tot}日。段位は「${rk[0]}」。${x?`あと${x[1]-tot}日で「${x[0]}」です。`:''}1日1面でも1日と数えます。休んでも下がりません。</p>`}
+<ul class="rs"><li><b>${n}</b>日読んだ</li><li><b>${v.reduce((a,b)=>a+b,0)}</b>面読んだ</li><li><b>${Object.entries(m).filter(e=>lv(+e[0],e[1])==='l3').length}</b>回全部読んだ</li></ul>`;$('dan').innerHTML=rank()}
 const q=M[Math.floor((Date.now()+324e5)/864e5)%M.length];$('shi').innerHTML=`<p class="sec">今日の言葉</p><blockquote>「${q[0]}」</blockquote><p style="margin-top:12px">${q[1]}</p><p class="mg">${q[2]}。</p>`;
 document.addEventListener('click',e=>{const b=e.target.closest('.t');if(!b)return;const p=b.closest('p'),box=p.parentElement,was=b.getAttribute('aria-expanded')==='true';
 box.querySelectorAll('.tip').forEach(x=>x.remove());box.querySelectorAll('.t').forEach(x=>x.setAttribute('aria-expanded','false'));
@@ -48,11 +51,17 @@ if(was)return;b.setAttribute('aria-expanded','true');const w=T[b.dataset.t];if(!
 d.innerHTML=`<p><b>${b.dataset.t}</b> ${w[0]}。</p><p class="s" style="margin-top:4px">${w[1]}。${w[2]?` <a href="https://bizorder.jp/kw/${w[2]}.html">図で見る</a>`:''}</p>`;p.after(d)});
 // 保存と設定(この端末のブラウザーの中だけに残す。使えないときは、開いている間だけ覚える)
 const get=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))||v}catch(e){return v}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
-const KS='firstjournal-saved',KC='firstjournal-set',MAX=200,TODAY=E.label;
-let SV=get(KS,[]);const KR='firstjournal-read',RR=get(KR,{}),KD='firstjournal-del';let DL=get(KD,{});for(const d in RR)if(Array.isArray(RR[d]))RR[d]=Object.fromEntries(RR[d].map(f=>[f,1]));
+const KS='firstjournal-saved',KC='firstjournal-set',MAX=1000,TODAY=E.label;
+let SV=get(KS,[]);SV.forEach(a=>a.dk??='2026-12-31');const KR='firstjournal-read',RR=get(KR,{}),KD='firstjournal-del';let DL=get(KD,{});for(const d in RR)if(Array.isArray(RR[d]))RR[d]=Object.fromEntries(RR[d].map(f=>[f,1]));
+const pick=(a,t)=>{const o={};`${a.e}${a.w||''}`.replace(/\[(.+?)\]/g,(_,w)=>{if(t[w])o[w]=t[w]});return o};
 const terms=l=>l.forEach(a=>{for(const w in a.tt||{})T[w]??=a.tt[w]});terms(SV);const CF=Object.assign({z:1,open:false,off:[]},get(KC,{}));
 const marks=()=>{document.querySelectorAll('.sb').forEach(b=>{const on=SV.some(a=>a.h===b.dataset.s);b.setAttribute('aria-pressed',on);b.querySelector('span').textContent=on?'保存済み':'保存する'});$('ct').textContent=SV.length?`(${SV.length})`:''};
-const list=()=>{$('svl').innerHTML=SV.length?SV.map(a=>`<details><summary>${a.h}<small>${a.sec} ${a.day}の紙面</small></summary>${body(a)}</details>`).join('')+`<p class="s" style="margin-top:18px">${ME?'アカウントに保存しています。同じアカウントでログインすれば、どの端末でも読めます。':'いまは、この端末のブラウザーの中だけに残ります。<br><button class="lk" data-d="ac">ログインして、ほかの端末でも読む</button>'}</p>`:'<p>まだ保存した記事はありません。</p><p class="s" style="margin-top:8px">記事の終わりの「保存する」を押すと、ここに入ります。紙面が新しくなっても読み返せます。</p>';marks()};
+const list=()=>{$('svl').innerHTML=SV.length?SV.map(a=>`<details><summary>${a.h}<small>${a.sec} ${a.dk.slice(0,4)}年${a.day}の紙面</small></summary>${a.e?body(a):`<div class="tx"><p>${a.x?'記事の文を読みこめませんでした。':'記事の文を読みこんでいます。'}</p><div class="ac">${a.s?`<p class="s"><a href="${a.s[1]}" target="_blank" rel="noopener">元の記事 ${a.s[0]}</a></p>`:''}<button class="sb" data-s="${esc(a.h)}"><svg class="ic" viewBox="0 0 14 17" aria-hidden="true"><path d="M1.5 1.5h11v14L7 11.4 1.5 15.5z"/></svg><span></span></button></div></div>`}</details>`).join('')+`<p class="s" style="margin-top:18px">${ME?'アカウントに保存しています。日にちが経っても消えません。同じアカウントでログインすれば、どの端末でも読めます。':'いまは、この端末のブラウザーの中だけにあります。しばらく開かないと、ブラウザーが消すことがあります。ログインすると、アカウントに残ります。<br><button class="lk" data-d="ac">ログインして、消えないようにする</button>'}</p>`:'<p>まだ保存した記事はありません。</p><p class="s" style="margin-top:8px">記事の終わりの「保存する」を押すと、ここに入ります。紙面が新しくなっても読み返せます。</p>';marks();fill()};
+// 本文を持っていない保存記事(別の端末で保存した古い記事)は、その日の紙面のデータから本文を取り直す
+let fl=0;const fill=async()=>{const l=SV.filter(a=>!a.e&&!a.x);if(fl||!l.length)return;fl=1;
+for(const d of new Set(l.map(a=>a.dk))){let j={};try{const r=await fetch(`/first/data/${d}.json`);if(r.ok)j=await r.json()}catch(e){}
+for(const a of SV)if(a.dk===d&&!a.e){const f=(j.articles||[]).find(x=>x.h===a.h);if(f){for(const k of['e','w','w2','f','s'])if(f[k])a[k]=f[k];a.tt=pick(a,j.terms||{})}else a.x=1}}
+fl=0;terms(SV);put(KS,SV.map(({x,...a})=>a));if($('sv').open)list()};
 // ログイン(BizOrder・BizFreshと同じアカウント。Firebaseの users/{uid} の first に入れる)
 // 使えるのは bizorder.jp の中だけ。ほかの場所では、画面だけを見せる
 const LIVE=/(^|\.)bizorder\.jp$/.test(location.hostname),KO='firstjournal-owner',KW='firstjournal-wait';
@@ -62,11 +71,16 @@ firebase.initializeApp({apiKey:"AIzaSyA0Se67ze_WMpYoOhCUUTkwnmf5WIOmjhs",authDom
 AU=firebase.auth();AU.languageCode='ja';DB=firebase.firestore();AU.onAuthStateChanged(who)})().catch(e=>{ld=null;throw e}));
 const keep=()=>{put(KS,SV);put(KD,DL);put(KR,RR);marks();day()},wipe=()=>{SV=[];DL={};for(const d in RR)delete RR[d];keep();put(KW,0)};
 // 端末とアカウントの中身を合わせる。同じものは、あとから操作したほうを残す
-const join=c=>{const m=new Map();for(const a of[...(c.s||[]),...SV]){const o=m.get(a.h);if(!o||(a.t||1)>(o.t||1))m.set(a.h,a)}
-for(const h in c.d||{})DL[h]=Math.max(DL[h]||0,c.d[h]);DL=Object.fromEntries(Object.entries(DL).sort((a,b)=>b[1]-a[1]).slice(0,300));
-SV=[...m.values()].filter(a=>!(DL[a.h]>=(a.t||1))).sort((a,b)=>(b.t||1)-(a.t||1)).slice(0,MAX);terms(SV);
-for(const d in c.r||{}){RR[d]=RR[d]||{};for(const f in c.r[d])if(Math.abs(c.r[d][f])>Math.abs(RR[d][f]||0))RR[d][f]=c.r[d][f]}};
-const sync=async()=>{const id=ME.uid,ref=DB.collection('users').doc(id);await DB.runTransaction(async x=>{const g=await x.get(ref),v=g.exists&&g.data().first;if(!ME||ME.uid!==id)throw new Error('user');join(v?JSON.parse(v.v):{});x.set(ref,{first:{v:JSON.stringify({s:SV,d:DL,r:RR}),at:Date.now()}},{merge:true})});put(KW,0);keep()};
+const join=c=>{const m=new Map();for(const a of[...(c.s||[]),...SV]){a.dk??='2026-12-31';const o=m.get(a.h);if(!o){m.set(a.h,a);continue}const n=(a.t||1)>(o.t||1)?a:o,z=n===a?o:a;m.set(a.h,n.e||!z.e?n:{...z,t:n.t})}
+for(const h in c.d||{})DL[h]=Math.max(DL[h]||0,c.d[h]);const al=DL['*']||0;DL=Object.fromEntries(Object.entries(DL).filter(e=>e[1]>al).sort((a,b)=>b[1]-a[1]).slice(0,300));if(al)DL['*']=al;
+SV=[...m.values()].filter(a=>!(Math.max(DL[a.h]||0,al)>=(a.t||1))).sort((a,b)=>(b.t||1)-(a.t||1));terms(SV);
+for(const d in c.r||{}){const q=typeof c.r[d]==='number'?Object.fromEntries(FN.filter((_,i)=>c.r[d]>>i&1).map(f=>[f,1])):c.r[d];RR[d]=RR[d]||{};for(const f in q)if(Math.abs(q[f])>Math.abs(RR[d][f]||0))RR[d][f]=q[f]}};
+// アカウントの入れ物は約1MBで、BizOrderと分け合う。あふれて保存できなくなるのを防ぐため、新しい記事は本文ごと、古い記事は見出しと日付だけを入れる(本文は紙面のデータから戻す)。7日より前の読んだ記録は、面の有無だけを数字1つに縮める
+const FULL=250000,FN=['1面','政治','経済・政策','意見','金融・市場','特集','国際','ビジネス','テック','くらし','文化・スポーツ'];// FNの並びは記録の番号なので変えない。面が増えたら後ろに足す
+const pack=()=>{let n=0;const te=new TextEncoder(),old=new Date(Date.now()-7*864e5).toISOString().slice(0,10),r={};
+for(const d in RR){const k=Object.keys(RR[d]);r[d]=d<old&&k.every(f=>FN.includes(f))?FN.reduce((v,f,i)=>v|(RR[d][f]>0?1<<i:0),0):RR[d]}
+return JSON.stringify({s:SV.map(({x,...a})=>{if(a.e&&(n+=te.encode(JSON.stringify(a)).length)<FULL)return a;const{h,sec,day,dk,s,t}=a;return{h,sec,day,dk,s,t}}),d:DL,r})};
+const sync=async()=>{const id=ME.uid,ref=DB.collection('users').doc(id);await DB.runTransaction(async x=>{const g=await x.get(ref),v=g.exists&&g.data().first;if(!ME||ME.uid!==id)throw new Error('user');join(v?JSON.parse(v.v):{});x.set(ref,{first:{v:pack(),at:Date.now()}},{merge:true})});put(KW,0);keep();if($('ac').open&&ME)acc()};
 const later=()=>{if(!get(KO,''))return;put(KW,1);clearTimeout(tl);tl=setTimeout(()=>{if(ME)sync().catch(()=>{})},1200)};
 const who=async u=>{const own=get(KO,'');if(!u){ME=null;if(own&&!get(KW,0)){wipe();put(KO,'')}name();return}
 if(own&&own!==u.uid)wipe();const first=own!==u.uid;ME=u;put(KO,u.uid);put(KW,1);name();
@@ -74,8 +88,8 @@ try{await sync();if(first){$('ac').close();toast('ログインしました')}}ca
 const name=()=>{$('an').textContent=ME?'アカウント':'ログイン';if($('ac').open)acc()};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>`&#${c.charCodeAt()};`);
 const acc=()=>{const up=mode==='up',no=LIVE?'':' disabled';$('ach').textContent=ME?'アカウント':up?'新しく登録':'ログイン';
-$('acb').innerHTML=ME?`<p><b>${esc(ME.displayName||ME.email||'ログイン中')}</b></p><p class="s">${esc(ME.email||'')}</p><p style="margin:16px 0 20px">保存した記事と読んだ記録を、アカウントに残しています。同じアカウントでログインすれば、どの端末でも続きから使えます。</p><button class="dl" data-a="out">ログアウト</button><p class="s" style="margin-top:12px">ログアウトすると、この端末からは保存と記録が消えます。アカウントには残ります。</p><p class="er" id="aer" role="alert"></p>`
-:`<p style="margin-bottom:18px">ログインすると、保存した記事と読んだ記録がアカウントに残り、スマホでもパソコンでも使えます。BizOrder・BizFreshと同じアカウントです。</p>
+$('acb').innerHTML=ME?`<p><b>${esc(ME.displayName||ME.email||'ログイン中')}</b></p><p class="s">${esc(ME.email||'')}</p>${rank()}<p class="s">保存した記事 ${SV.length}本</p><p style="margin:16px 0 20px">保存した記事・読んだ記録・段位を、アカウントに残しています。日にちが経っても消えません。同じアカウントでログインすれば、どの端末でも続きから使えます。</p><button class="dl" data-a="out">ログアウト</button><p class="s" style="margin-top:12px">ログアウトすると、この端末からは保存と記録が消えます。アカウントには残ります。</p><p class="er" id="aer" role="alert"></p>`
+:`<p style="margin-bottom:18px">ログインすると、保存した記事・読んだ記録・段位がアカウントに残り、スマホでもパソコンでも使えます。BizOrder・BizFreshと同じアカウントです。</p>
 <button class="gb" data-a="g"${no}>Googleで続ける</button><p class="s or">または、メールアドレスで</p><form id="acf"><label class="f">メールアドレス<input type="email" name="m" required autocomplete="email"${no}></label><label class="f">パスワード${up?'(8文字以上)':''}<input type="password" name="p" required${up?' minlength="8"':''} autocomplete="${up?'new-password':'current-password'}"${no}></label><p class="er" id="aer" role="alert"></p><button class="pb"${no}>${up?'登録する':'ログイン'}</button></form>
 <p style="margin-top:12px;display:flex;flex-wrap:wrap;gap:0 22px"><button class="lk" data-a="sw">${up?'登録済みの人はログイン':'はじめての人は登録'}</button>${up?'':`<button class="lk" data-a="re"${no}>パスワードを忘れた</button>`}</p><p class="s" style="margin-top:14px">ログインしなくても、記事はすべて読めます。</p>`;if(LIVE)lib().catch(()=>bad({code:'load'}))};
 const bad=e=>{const c=e&&(e.code||e.message)||'',x=$('aer');if(x)x.textContent=/popup-closed|cancelled-popup/.test(c)?'':/already-in-use/.test(c)?'このメールアドレスは登録済みです。「登録済みの人はログイン」から入ってください。':/different-credential/.test(c)?'このメールアドレスは、別の方法で登録済みです。前と同じ方法で入ってください。':/credential|wrong-password|user-not-found/.test(c)?'メールアドレスかパスワードが違います。':/weak-password|requirements/.test(c)?'パスワードは8文字以上にしてください。':/too-many/.test(c)?'何度も失敗したため、しばらく使えません。時間をおいて試してください。':/invalid-email|missing-email/.test(c)?'メールアドレスの形を確かめてください。':/popup-blocked/.test(c)?'ログインの画面が開けませんでした。ブラウザーのポップアップを許可してください。':'うまくいきませんでした。通信を確かめて、もう一度試してください。'};
@@ -102,15 +116,16 @@ $('cff').addEventListener('submit',e=>e.preventDefault());
 $('cff').addEventListener('change',e=>{const t=e.target;if(t.name==='z')CF.z=+t.value;if(t.name==='open'){CF.open=t.checked;opens()}if(t.name==='f')CF.off=FS.filter(s=>!$('cff').querySelector(`[value="${s}"]`).checked);put(KC,CF);apply()});
 document.addEventListener('click',e=>{const q=x=>e.target.closest(x);let b;
 if(b=q('.sb')){const h=b.dataset.s,was=SV.some(a=>a.h===h);
-if(was){b._a=SV.find(a=>a.h===h);SV=SV.filter(a=>a.h!==h);DL[h]=Date.now()}else{const a=b._a||A.find(a=>a.h===h);if(!a)return;const tt={};`${a.e}${a.w||''}`.replace(/\[(.+?)\]/g,(_,w)=>{if(T[w])tt[w]=T[w]});SV=[{day:TODAY,...a,tt,t:Date.now()},...SV].slice(0,MAX);delete DL[h]}put(KD,DL);later();
+if(was){b._a=SV.find(a=>a.h===h);SV=SV.filter(a=>a.h!==h);DL[h]=Date.now()}else{const a=b._a||A.find(a=>a.h===h);if(!a)return;if(SV.length>=MAX){toast(`保存は${MAX}本までです。読み終えた記事を外してください`);return}SV=[{day:TODAY,dk:DK,...a,tt:pick(a,T),t:Date.now()},...SV];navigator.storage?.persist?.().catch(()=>{});delete DL[h]}put(KD,DL);later();
 const ok=put(KS,SV);marks();toast(was?'保存をやめました':ok?'保存しました':'保存しました。このブラウザーでは、閉じると消えます',!was)}
-else if(b=q('.rd')){const f=b.dataset.r,l=RR[DK]=RR[DK]||{},was=l[f]>0;l[f]=was?-Date.now():Date.now();put(KR,RR);day();later();
-if(!was&&Object.keys(ID).every(s=>CF.off.includes(s)||l[s]>0))toast('今日の紙面を、全部読みました')}
+else if(b=q('.rd')){const f=b.dataset.r,d0=dan(),l=RR[DK]=RR[DK]||{},was=l[f]>0;l[f]=was?-Date.now():Date.now();put(KR,RR);day();later();
+if(!was&&Object.keys(ID).every(s=>CF.off.includes(s)||l[s]>0))toast('今日の紙面を、全部読みました');
+if(!was&&dan()!==d0)toast(`段位が「${dan()}」に上がりました`)}
 else if(b=q('[data-d]')){$('ts').hidden=true;document.querySelectorAll('dialog[open]').forEach(x=>x.close());({sv:list,cf:form,ac:acc})[b.dataset.d]();$(b.dataset.d).showModal();$(b.dataset.d).scrollTop=0}
 else if(b=q('[data-a]'))act(b);
 else if(b=q('[data-x]'))b.closest('dialog').close();
 else if(e.target.tagName==='DIALOG')e.target.close();
-else if(b=q('#del')){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='もう一度押すと、すべて消えます'}else{SV.forEach(a=>DL[a.h]=Date.now());SV=[];put(KS,SV);put(KD,DL);later();marks();form()}}});
+else if(b=q('#del')){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='もう一度押すと、すべて消えます'}else{DL={'*':Date.now()};SV=[];put(KS,SV);put(KD,DL);later();marks();form()}}});
 go();
 const bar=document.querySelector('#pg i');
 function sc(){bar.style.width=Math.max(0,Math.min(100,scrollY/(document.documentElement.scrollHeight-innerHeight)*100))+'%'}
