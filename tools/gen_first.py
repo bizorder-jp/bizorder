@@ -12,12 +12,21 @@
 データの形:
 {date, lead:1面の前文, hero:{js:"nikkei6"}か{pc:"art/…svg",sp:"art/…svg"}, toku_art:{src,alt},
  quiz:{q,c:[3つ],a:正解の番号,x:説明},
- articles:[{sec,h,e,w:背景,f:今後の予想,k,s:[媒体名,URL],n}],  # 面ごとの1本目が先頭の記事。[ ]で囲んだ言葉に説明が付く。意見の面は w の代わりに w2
+ articles:[{sec,h,e,w:背景,f:今後の予想,k,s:[媒体名,URL],n,p:点数}],  # 面ごとの1本目が先頭の記事。[ ]で囲んだ言葉に説明が付く。意見の面は w の代わりに w2
  terms:{言葉:[意味,たとえ,用語ページの番号(なくてもよい)]}}
 説明を付ける言葉(terms)の線引き(運営の決定。いちばん優先):
 - 付ける=①社会で習う用語(地理・歴史・政治・経済) ②理科で習う用語(化学・生物・物理・地学) ③ビジネス・法律・金融・技術などの専門用語
 - 付けない=国語で習うような、ふつうの言葉(補助・人手不足・倒産など)、流行語、人名・チーム名・商品名などの固有名詞
-- 毎回、1語ずつ①②③のどれかを言えるか確かめる。言えない言葉は外す"""
+- 毎回、1語ずつ①②③のどれかを言えるか確かめる。言えない言葉は外す
+トップ(面の1本目)の決め方(運営の決定 2026-12-31。合わないと止まる):
+- 意見と特集のほかは、全部の記事に点数 p:[影響,近さ,新しさ,話題] を各1〜3点で付ける。先に点を付けてから並べる。トップにしたい記事に合わせて点を変えない
+  影響=3 全国の多くの人やお金に関わる/2 1つの業界や、一部の人に大きく関わる/1 1つの会社や、せまい範囲
+  近さ=3 若手の給料・税金・買い物・働き方に直接関わる/2 仕事の話として関わる/1 ふだんの暮らしからは遠い
+  新しさ=3 紙面の日か前の日の出来事/2 3日以内/1 それより前(記事が出た日ではなく、出来事や発表の日で見る)
+  話題=3 職場や商談でだれとでも話せる/2 関心のある人となら話せる/1 話題になりにくい
+- 面のトップ=その面でいちばん点の高い記事。同じ点なら、影響の点が高いほう
+- 1面のトップ=紙面全体でいちばん点の高い記事(同じ点は可)。k と n はトップの記事に付ける
+- 大災害・首相の交代・戦争の始まりのような大ニュースだけは、点に関係なくトップにしてよい。その記事に big:"理由" を書く"""
 import json,re,os,html,sys,glob,datetime
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 E=lambda x:html.escape(str(x));B='https://bizorder.jp'
@@ -54,6 +63,16 @@ def check(d):
     few=[f'{s}の面が{secs.count(s)}本。トップのほかに最低2本いる' for s in SK if s not in('意見','特集') and secs.count(s)<3]
     if '--short' in sys.argv: print('本数が足りないまま作る:',few)
     else: e+=few
+    # トップは点数で決める(決め方は最初の説明)
+    key=lambda a:(sum(a['p']),a['p'][0]);R=[a for a in A if a['sec'] not in('意見','特集')];no=[a['h'] for a in R if not(isinstance(a.get('p'),list) and len(a['p'])==4 and all(v in(1,2,3) for v in a['p']))]
+    e+=[h+':点数 p がない(4つの数字。各1〜3)' for h in no]
+    if not no:
+        for s in SK:
+            g=[a for a in R if a['sec']==s]
+            if g and not g[0].get('big'):
+                t=max(g,key=key)
+                if key(t)>key(g[0]): e.append(f'{s}のトップは、点がいちばん高い「{t["h"]}」{t["p"]} にする(今は{g[0]["p"]})')
+                if s=='1面' and max(sum(a['p']) for a in R)>sum(g[0]['p']): e.append('1面のトップより点の高い記事がある:'+max(R,key=key)['h'])
     hs=[a['h'] for a in A];e+=[f'見出しの重なり {h}' for h in set(hs) if hs.count(h)>1]
     for a in A:
         for k in ('h','e','f'):
