@@ -38,6 +38,8 @@ def ld(*g): return '<script type="application/ld+json">'+json.dumps({'@context':
 def bc(*x): return {'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':i+1,'name':n,'item':B+u} for i,(n,u) in enumerate(x)]}
 ORG={'@type':'Organization','name':'ファーストジャーナル編集部','url':B+'/first/','logo':B+'/first/icons/icon-512.png'}
 
+# 説明を付けない言葉(だれでも意味がわかるもの)。見つけたら足す
+NG=set('補助 人手不足 受注 発注 倒産 初任給 不正アクセス 値上げ 値下げ 売上 利益 赤字 黒字 給料 残業 予算 在庫 注文 輸出 輸入 参議院 衆議院 首相 国会 選挙 タイパ コスパ 円高 株価 節約 調査 発表'.split())
 def check(d):
     """まちがったデータで公開しないための確認。だめなら止める(前の紙面がそのまま残る)"""
     e=[];A=d['articles'];secs=[a['sec'] for a in A]
@@ -50,6 +52,7 @@ def check(d):
         if a['sec']!='意見' and not(a.get('s') and re.match(r'https?://',a['s'][1])): e.append(a['h']+':元の記事がない')
         for w in re.findall(r'\[(.+?)\]',a['e']+a.get('w','')):
             if w not in d['terms']: e.append(f'{a["h"]}:「{w}」の説明がない')
+        for w in NG&set(re.findall(r'\[(.+?)\]',a['e']+a.get('w',''))): e.append(f'{a["h"]}:「{w}」はだれでも知っている言葉なので、説明を付けない')
         if re.search(r'<(?!/?(p|small|div|b)\b)',a.get('n','')): e.append(a['h']+':n に使えないタグ')
     for p in [x for x in (d['hero'].get('pc'),d['hero'].get('sp'),d['toku_art']['src']) if x]:
         if not os.path.isfile('first/'+p): e.append('絵がない '+p)
