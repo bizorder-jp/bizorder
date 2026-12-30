@@ -25,7 +25,7 @@ n=0
 SIS='<!--SIS-->姉妹サイト:<a href="/first/">社会人1年目からの経済ニュース(ファーストジャーナル)</a> / <a href="/fresh/">小売・外食・食品のニュース(BizFresh)</a> / <a href="/shoken/">無料の商圏分析ツール(商圏日販マップ)</a> / <a href="/chirashi/">スーパーのチラシ・特売の比較(かごくらべ)</a> / <a href="/mba/">社会人MBA比較</a><!--/SIS--><br>'
 def sis(p,s):
     if not re.match(r'(kw|fw|ind)/',p): return s
-    s=re.sub('<!--SIS-->.*?<!--/SIS--><br>','',s,flags=re.S).replace('<a href="/mba/">社会人MBA比較</a><br>','')
+    s=re.sub('<!--SIS-->.*?<!--/SIS--><br>','',s,flags=re.S).replace('<a href="/first/">ファーストジャーナル(社会人1年目から読める、経済ニュース)</a><br><a href="/mba/">社会人MBA比較</a><br>','').replace('<a href="/mba/">社会人MBA比較</a><br>','')
     k='<a href="/about.html">運営者情報'
     return s.replace(k,SIS+k,1)
 def save(p,s0,s):
