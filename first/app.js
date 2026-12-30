@@ -126,6 +126,13 @@ else if(b=q('[data-a]'))act(b);
 else if(b=q('[data-x]'))b.closest('dialog').close();
 else if(e.target.tagName==='DIALOG')e.target.close();
 else if(b=q('#del')){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='もう一度押すと、すべて消えます'}else{DL={'*':Date.now()};SV=[];put(KS,SV);put(KD,DL);later();marks();form()}}});
+// 紙面を送る。スマホは端末の共有の画面(LINEなど)を開き、使えない所ではリンクをコピーする。ホーム画面から開いた人には、追加の案内を出さない
+if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)$('hm').hidden=true;
+const touch=matchMedia('(pointer: coarse)').matches&&!!navigator.share;
+if(!touch)$('shb').textContent='リンクをコピーする';
+$('shb').addEventListener('click',async()=>{const url='https://bizorder.jp/first/?utm_source=share&utm_medium=button',text=`${E.label}のニュース「${A[0].h}」`;
+try{if(touch)await navigator.share({title:'ファーストジャーナル',text,url});else{await navigator.clipboard.writeText(`${text}\n${url}`);toast('リンクをコピーしました')}window.gtag?.('event','share',{method:touch?'sheet':'copy',content_type:'first'})}
+catch(e){if(e.name!=='AbortError')toast('送れませんでした。画面の上のURLをコピーしてください')}});
 go();
 const bar=document.querySelector('#pg i');
 function sc(){bar.style.width=Math.max(0,Math.min(100,scrollY/(document.documentElement.scrollHeight-innerHeight)*100))+'%'}

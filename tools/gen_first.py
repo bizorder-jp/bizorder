@@ -144,6 +144,7 @@ def index(d,past):
 <section class="qz"><div class="w" id="quiz">{qz}</div></section>
 
 <section class="tr" aria-labelledby="trh"><div class="w"><div class="trt"><div><h2 id="trh">今日の記録</h2><p id="trp"></p></div><p id="trn" aria-hidden="true"></p></div><nav id="trail" aria-label="今日の面と、読んだかどうか"></nav><div id="dan"></div></div></section>
+<section class="sh" aria-labelledby="shh"><div class="w"><div><h2 id="shh">この紙面を、だれかに送る</h2><p>同期や後輩と同じニュースを読むと、話のきっかけになります。</p><button class="pb" id="shb">今日の紙面を送る</button></div><div id="hm"><h3>毎朝読むなら、ホーム画面に</h3><p><b>iPhone</b> Safariの共有ボタン(四角と上向きの矢印)を押し、「ホーム画面に追加」を選びます。共有ボタンが見えないときは、「…」の中にあります。</p><p><b>Android</b> Chromeの右上の「︙」を押し、「ホーム画面に追加」を選びます。</p></div></div></section>
 <section class="end"><div class="w"><div id="day"></div><div id="shi"></div></div></section>
 
 </main>
