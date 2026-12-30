@@ -10,7 +10,7 @@
 データの形:
 {date, lead:1面の前文, hero:{js:"nikkei6"}か{pc:"art/…svg",sp:"art/…svg"}, toku_art:{src,alt},
  quiz:{q,c:[3つ],a:正解の番号,x:説明},
- articles:[{sec,h,e,w,m,k,s:[媒体名,URL],n}],  # 面ごとの1本目が先頭の記事。[ ]で囲んだ言葉に説明が付く。意見の面は w の代わりに w2
+ articles:[{sec,h,e,w:背景,f:今後の予想,k,s:[媒体名,URL],n}],  # 面ごとの1本目が先頭の記事。[ ]で囲んだ言葉に説明が付く。意見の面は w の代わりに w2
  terms:{言葉:[意味,たとえ,用語ページの番号(なくてもよい)]}}"""
 import json,re,os,html,sys,glob,datetime
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -44,9 +44,9 @@ def check(d):
     e+=[f'{s}の面に記事がない' for s in SK if s not in secs]+[f'知らない面 {s}' for s in set(secs)-set(SK)]
     hs=[a['h'] for a in A];e+=[f'見出しの重なり {h}' for h in set(hs) if hs.count(h)>1]
     for a in A:
-        for k in ('h','e','m'):
+        for k in ('h','e','f'):
             if not a.get(k): e.append(f'{a["h"]}:{k} がない')
-        if not a.get('w') and not a.get('w2'): e.append(a['h']+':理由(w)がない')
+        if not a.get('w') and not a.get('w2'): e.append(a['h']+':背景(w)がない')
         if a['sec']!='意見' and not(a.get('s') and re.match(r'https?://',a['s'][1])): e.append(a['h']+':元の記事がない')
         for w in re.findall(r'\[(.+?)\]',a['e']+a.get('w','')):
             if w not in d['terms']: e.append(f'{a["h"]}:「{w}」の説明がない')
@@ -62,8 +62,8 @@ def mark(s): return re.sub(r'\[(.+?)\]',lambda m:f'<button class="t" data-t="{E(
 def why(a,f): return f(a['w'])+('です' if re.search('(から|ため)$',a['w']) else '')+'。'
 def body(a):
     src=f'<p class="s"><a href="{E(a["s"][1])}" target="_blank" rel="noopener">元の記事 {E(a["s"][0])}</a></p>' if a.get('s') else ''
-    r=E(a['w2']) if a.get('w2') else '<b>なぜ?</b> '+why(a,mark)
-    return f'<div class="tx"><p>{mark(a["e"])}</p><p>{r}</p><p><b>仕事では</b> {E(a["m"])}。</p><div class="ac">{src}<button class="sb" data-s="{E(a["h"])}"><svg class="ic" viewBox="0 0 14 17" aria-hidden="true"><path d="M1.5 1.5h11v14L7 11.4 1.5 15.5z"/></svg><span>保存する</span></button></div></div>'
+    r=E(a['w2']) if a.get('w2') else '<b>背景</b> '+why(a,mark)
+    return f'<div class="tx"><p>{mark(a["e"])}</p><p>{r}</p><p><b>今後</b> {E(a["f"])}。</p><div class="ac">{src}<button class="sb" data-s="{E(a["h"])}"><svg class="ic" viewBox="0 0 14 17" aria-hidden="true"><path d="M1.5 1.5h11v14L7 11.4 1.5 15.5z"/></svg><span>保存する</span></button></div></div>'
 def talk(a): return f'<div class="tk"><p>話せるひとこと</p><p>{E(a["k"])}</p></div>' if a.get('k') else ''
 def rb(s): return f'<button class="rd" data-r="{s}" aria-pressed="false"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.6"/><path d="M6 10.4l2.8 2.8L14.2 7.6"/></svg><span>{s if s in ("1面","特集") else s+"の面"}を読んだ</span></button>'
 def story(d,s):
@@ -96,7 +96,7 @@ def index(d,past):
     items={'@type':'ItemList','name':f'{long(d["date"])}の紙面','itemListElement':[{'@type':'ListItem','position':i+1,'name':led[s]['h'],'url':f'{B}/first/#{"top2" if s=="1面" else ID[s]}'} for i,s in enumerate(SK)]}
     g=ld({'@type':'WebSite','name':NAME,'alternateName':['Fジャーナル','ファーストジャーナル by BizOrder'],'url':B+'/first/','description':DESC,'inLanguage':'ja','publisher':ORG},bc(('BizOrder','/'),(NAME,'/first/')),items,{'@type':'FAQPage','mainEntity':[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':a}} for q,a in FAQ]})
     H=d['hero'];art='<svg id="mt" aria-hidden="true"></svg>' if H.get('js') else f'<picture id="mt"><source media="(max-width:760px)" srcset="{E(H.get("sp") or H["pc"])}"><img src="{E(H["pc"])}" alt="" fetchpriority="high"></picture>'
-    ed={'date':d['date'],'label':f'{m}月{x}日','hero':H.get('js',''),'id':ID,'quiz':{'c':d['quiz']['c'],'a':d['quiz']['a'],'x':d['quiz']['x']},'terms':d['terms'],'a':[{q:v for q,v in a.items() if q in('sec','h','e','w','w2','m','s')} for a in d['articles']]}
+    ed={'date':d['date'],'label':f'{m}月{x}日','hero':H.get('js',''),'id':ID,'quiz':{'c':d['quiz']['c'],'a':d['quiz']['a'],'x':d['quiz']['x']},'terms':d['terms'],'a':[{q:v for q,v in a.items() if q in('sec','h','e','w','w2','f','s')} for a in d['articles']]}
     ej=json.dumps(ed,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
     Q=d['quiz'];qz=f'<h2>今日の1問</h2><div><p class="qq">{E(Q["q"])}</p>'+''.join(f'<button data-c="{i}">{E(c)}</button>' for i,c in enumerate(Q['c']))+'<p id="ans" aria-live="polite"></p></div>'
     return head(TITLE,DESC,'/first/',g)+f'''<body>
@@ -115,7 +115,7 @@ def index(d,past):
 <section class="end"><div class="w"><div id="day"></div><div id="shi"></div></div></section>
 
 </main>
-<footer><div class="w"><div class="fg2"><div><h3>難しいニュースを、難しいままにしない。</h3><p>{SUB}。ニュースを選んで要点を紹介する、無料のサイトです。くわしい内容は、元の記事でお読みください。</p></div><div><h3>編集方針</h3><ul><li>すべてのニュースに、元の記事へのリンクをつけます</li><li>事実と、編集部の見方を分けて書きます。「仕事では」は編集部の見方です</li><li>意見が分かれる話は、両方の言い分を並べます</li><li>まちがいがあれば直し、直したことを記事に書きます</li><li>文章はAIを使って作り、元の記事と照らし合わせます</li></ul></div></div><section class="qa" aria-labelledby="qah"><h3 id="qah">よくある質問</h3><div>{"".join(f"<div><h4>{E(q)}</h4><p>{E(a)}</p></div>" for q,a in FAQ)}</div></section>{back(past)}{SIS}<p style="margin-top:20px" class="s">設定は、この端末のブラウザーの中だけに残ります。読んだ記録と保存した記事も、ログインしないときは同じです。株や為替の売買をすすめるものではありません。</p></div></footer>
+<footer><div class="w"><div class="fg2"><div><h3>難しいニュースを、難しいままにしない。</h3><p>{SUB}。ニュースを選んで要点を紹介する、無料のサイトです。くわしい内容は、元の記事でお読みください。</p></div><div><h3>編集方針</h3><ul><li>すべてのニュースに、元の記事へのリンクをつけます</li><li>事実と、編集部の見方を分けて書きます。「今後」は編集部の予想で、外れることもあります</li><li>意見が分かれる話は、両方の言い分を並べます</li><li>まちがいがあれば直し、直したことを記事に書きます</li><li>文章はAIを使って作り、元の記事と照らし合わせます</li></ul></div></div><section class="qa" aria-labelledby="qah"><h3 id="qah">よくある質問</h3><div>{"".join(f"<div><h4>{E(q)}</h4><p>{E(a)}</p></div>" for q,a in FAQ)}</div></section>{back(past)}{SIS}<p style="margin-top:20px" class="s">設定は、この端末のブラウザーの中だけに残ります。読んだ記録と保存した記事も、ログインしないときは同じです。株や為替の売買をすすめるものではありません。</p></div></footer>
 
 <dialog id="sv" aria-labelledby="svh"><div class="dh"><h2 id="svh">保存した記事</h2><button data-x>閉じる</button></div><div class="db" id="svl"></div></dialog>
 <dialog id="cf" aria-labelledby="cfh"><div class="dh"><h2 id="cfh">設定</h2><button data-x>閉じる</button></div><form class="db" id="cff"></form></dialog>
@@ -137,9 +137,9 @@ def dayp(d,prv,nxt):
     for s in SK:
         out+=f'<h2 id="s-{ID[s]}">{s}</h2>'
         for a in [a for a in A if a['sec']==s]:
-            r=E(a['w2']) if a.get('w2') else '<b>なぜ?</b> '+why(a,plain)
+            r=E(a['w2']) if a.get('w2') else '<b>背景</b> '+why(a,plain)
             src=f'<p class="s"><a href="{E(a["s"][1])}" target="_blank" rel="noopener">元の記事 {E(a["s"][0])}</a></p>' if a.get('s') else ''
-            out+=f'<article><h3>{E(a["h"])}</h3><p>{plain(a["e"])}</p><p>{r}</p><p><b>仕事では</b> {E(a["m"])}。</p>{src}</article>'
+            out+=f'<article><h3>{E(a["h"])}</h3><p>{plain(a["e"])}</p><p>{r}</p><p><b>今後</b> {E(a["f"])}。</p>{src}</article>'
     T=''.join(f'<dt>{E(k)}</dt><dd>{E(v[0])}。{E(v[1])}。'+(f' <a href="/kw/{v[2]}.html">{E(k)}をくわしく</a>' if len(v)>2 else '')+'</dd>' for k,v in d['terms'].items())
     nav=' '.join(f'<a href="{z["date"]}.html">{lab} {jd(z["date"])[1]}月{jd(z["date"])[2]}日</a>' for lab,z in(('前の日',prv),('次の日',nxt)) if z)
     return head(t,desc,p,g,'article',rel='../')+f'''<body><p class="ph" data-edge>難しいニュースを、難しいままにしない。</p>
