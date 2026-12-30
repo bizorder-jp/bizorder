@@ -511,5 +511,65 @@
   "ind": "all",
   "site": "https://www.mofa.go.jp/mofaj/",
   "feed": ""
+ },
+ {
+  "name": "国土交通省",
+  "ind": "est,cons,logi",
+  "site": "https://www.mlit.go.jp/",
+  "feed": "https://www.mlit.go.jp/pressrelease.rdf"
+ },
+ {
+  "name": "SUUMOジャーナル",
+  "ind": "est",
+  "site": "https://suumo.jp/journal/",
+  "feed": ""
+ },
+ {
+  "name": "LIFULL HOME'S PRESS",
+  "ind": "est",
+  "site": "https://www.homes.co.jp/cont/press/",
+  "feed": ""
+ },
+ {
+  "name": "厚生労働省",
+  "ind": "med,hr",
+  "site": "https://www.mhlw.go.jp/",
+  "feed": "https://www.mhlw.go.jp/stf/news.rdf"
+ },
+ {
+  "name": "GemMed",
+  "ind": "med",
+  "site": "https://gemmed.ghc-j.com/",
+  "feed": ""
+ },
+ {
+  "name": "介護ニュースJoint",
+  "ind": "med",
+  "site": "https://www.joint-kaigo.com/",
+  "feed": ""
+ },
+ {
+  "name": "文部科学省",
+  "ind": "hr",
+  "site": "https://www.mext.go.jp/",
+  "feed": "https://www.mext.go.jp/b_menu/news/index.rdf"
+ },
+ {
+  "name": "労働政策研究・研修機構",
+  "ind": "hr",
+  "site": "https://www.jil.go.jp/",
+  "feed": ""
+ },
+ {
+  "name": "保険市場TIMES",
+  "ind": "ins",
+  "site": "https://www.hokende.com/news/",
+  "feed": ""
+ },
+ {
+  "name": "JOGMEC",
+  "ind": "trade,ene",
+  "site": "https://www.jogmec.go.jp/",
+  "feed": ""
  }
 ]
