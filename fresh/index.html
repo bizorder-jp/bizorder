@@ -457,6 +457,7 @@ const shRow=a=>{const t=encodeURIComponent(shT(a)),u=shU(a);return `<div class="
 function share(b){const m=b.dataset.ss;if(window.gtag)gtag('event','share',{method:m,content_type:'fresh'});const a=REG[b.dataset.si];if(!a)return;
   const cp=()=>(navigator.clipboard?navigator.clipboard.writeText(shT(a)+'\n'+shU(a)):Promise.reject()).then(()=>toast('リンクをコピーしました'),()=>toast(shU(a)));
   if(m==='sheet'&&navigator.share)navigator.share({text:shT(a),url:shU(a)}).catch(e=>{if(e&&e.name!=='AbortError')cp()});else cp()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ss]');if(b)share(b)});
 function openAcc(why){accMode=why==='menu'?'menu':why==='save'?'signup':'login';drawAcc(why);$('acc').classList.add('on')}
 function drawAcc(why){
   const note='<p class="hint">BizOrderと同じアカウントで使えます。どの方法でログインしても、保存した記事は別の端末でも見られます。</p>';
@@ -570,7 +571,6 @@ document.addEventListener('click',e=>{
   if(b.id==='stb'){openSet();return}
   if(b.dataset.shun){showShun();return}
   if(b.dataset.sv){toggleSave(b.dataset.sv);return}
-  if(b.dataset.ss){share(b);return}
   if(b.id==='acb'){openAcc(ACC?'menu':'login');return}
   if(b.id==='svb'){showSaved();return}
   if(b.dataset.ac==='open'&&!b.closest('#acc')){openAcc('login');return}

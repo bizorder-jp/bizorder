@@ -134,6 +134,7 @@ $('shr').innerHTML=`<button class="sbtn" data-h="sheet">共有…</button><a cla
 const cp=()=>(navigator.clipboard?navigator.clipboard.writeText(SF):Promise.reject()).then(()=>toast('リンクをコピーしました'),()=>toast(SU));
 $('shr').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const h=b.dataset.h;window.gtag?.('event','share',{method:h,content_type:'first'});
 if(h==='copy'||h==='sheet'&&!navigator.share)cp();else if(h==='sheet')navigator.share({text:SX,url:SU}).catch(e=>{if(e?.name!=='AbortError')cp()})});
+go();
 const bar=document.querySelector('#pg i');
 function sc(){bar.style.width=Math.max(0,Math.min(100,scrollY/(document.documentElement.scrollHeight-innerHeight)*100))+'%'}
 addEventListener('scroll',sc,{passive:true});addEventListener('resize',sc);
