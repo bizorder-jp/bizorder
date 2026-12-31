@@ -110,21 +110,25 @@ def nid(t):
             n,m=divmod(n,36);r='0123456789abcdefghijklmnopqrstuvwxyz'[m]+r
             if not n: return r
     return b(h)+b(g)
-def body(a):
+def body(a,past=False):
     src=f'<p class="s"><a href="{E(a["s"][1])}" target="_blank" rel="noopener">元の記事 {E(a["s"][0])}</a></p>' if a.get('s') else ''
     r=E(a['w2']) if a.get('w2') else '<b>背景</b> '+why(a,mark)
+    if past: return f'<div class="tx" id="n-{nid(a["h"])}"><p>{mark(a["e"])}</p><p>{r}</p><p><b>今後</b> {E(a["f"])}。</p>{src}</div>'
     return f'<div class="tx" id="n-{nid(a["h"])}"><p>{mark(a["e"])}</p><p>{r}</p><p><b>今後</b> {E(a["f"])}。</p><div class="ac">{src}<span class="ag"><button class="so" aria-expanded="false"><svg class="ic g" viewBox="0 0 17 17" aria-hidden="true"><path d="M8.5 11V1.5M5 4.8l3.5-3.3L12 4.8M4.5 7.5H2.5v8h12v-8h-2"/></svg>共有</button><button class="sb" data-s="{E(a["h"])}"><svg class="ic" viewBox="0 0 14 17" aria-hidden="true"><path d="M1.5 1.5h11v14L7 11.4 1.5 15.5z"/></svg><span>保存する</span></button></span></div></div><div class="share" data-sh="{E(a["h"])}" hidden></div>'
 def talk(a): return f'<div class="tk"><p>話せるひとこと</p><p>{E(a["k"])}</p></div>' if a.get('k') else ''
 def rb(s): return f'<button class="rd" data-r="{s}" aria-pressed="false"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.6"/><path d="M6 10.4l2.8 2.8L14.2 7.6"/></svg><span>{s if s in ("1面","特集") else s+"の面"}を読んだ</span></button>'
-def story(d,s):
+def story(d,s,past=False):
+    """面1つ分。past=前の日の紙面(形は今日と同じ。読んだボタン・保存・共有だけ出さない)"""
     L=[a for a in d['articles'] if a['sec']==s];a=L[0];toku=s=='特集';top=s=='1面';w=jd(d['date'])[3]
-    nm=f'<p class="sec">{"今日の特集" if toku else s}</p>';h='' if top else f'<h2>{E(a["h"])}</h2>'
+    nm=f'<p class="sec">{"今日の特集" if toku and not past else s}</p>';h='' if top and not past else f'<h2>{E(a["h"])}</h2>'
     if toku:
         n='<p class="s" style="margin-top:6px">特集は、曜日ごとにテーマが変わります。</p><ul class="wd">'+''.join(f'<li{" class=on" if i==w else ""}><span>{x}</span>{y}</li>' for i,(x,y) in enumerate(WD))+'</ul>'
-        im=d['toku_art'];pic=f'<figure class="pic"><img src="{E(im["src"])}" alt="{E(im["alt"])}" width="560" height="420" loading="lazy"></figure>'
-        return f'<section class="st toku" id="feature"><p class="brk">ここで、ひと休み。</p><div class="w"><div class="l">{pic}{n}</div><div class="r">{nm}{h}{body(a)}{talk(a)}</div>{rb(s)}<nav class="nx" id="nx" aria-label="このあとの面"></nav></div></section>'
-    r=L[1:];mo=f'<div class="mo"><p class="mt">{s}の記事を、あと{len(r)}本読む</p>'+''.join(f'<details class="ar"><summary><h3>{E(x["h"])}</h3></summary>{body(x)}</details>' for x in r)+'</div>' if r else ''
-    return f'<section class="st " id="{"top2" if top else ID[s]}"><div class="w"><div class="l">{nm}{a.get("n","")}</div><div class="r">{h}{body(a)}</div>{talk(a)}{mo}{rb(s)}</div></section>'
+        im=d['toku_art'];pic=f'<figure class="pic"><img src="{"../" if past else ""}{E(im["src"])}" alt="{E(im["alt"])}" width="560" height="420" loading="lazy"></figure>'
+        return f'<section class="st toku" id="feature"><p class="brk">ここで、ひと休み。</p><div class="w"><div class="l">{pic}{n}</div><div class="r">{nm}{h}{body(a,past)}{talk(a)}</div>{"" if past else rb(s)+'<nav class="nx" id="nx" aria-label="このあとの面"></nav>'}</div></section>'
+    num=a.get('n','')
+    if past: num=re.sub(r'<p class="look">.*?</p>','',num)  # 1面の絵の説明。前の日の紙面には絵がない
+    r=L[1:];mo=f'<div class="mo"><p class="mt">{s}の記事を、あと{len(r)}本読む</p>'+''.join(f'<details class="ar"><summary><h3>{E(x["h"])}</h3></summary>{body(x,past)}</details>' for x in r)+'</div>' if r else ''
+    return f'<section class="st " id="{"top2" if top else ID[s]}"><div class="w"><div class="l">{nm}{num}</div><div class="r">{h}{body(a,past)}</div>{talk(a)}{mo}{"" if past else rb(s)}</div></section>'
 def head(t,desc,path,extra='',typ='website',robots='',rel=''):
     return f'''<!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -178,28 +182,27 @@ def index(d,past):
 '''
 def ver(p):
     import hashlib;return hashlib.sha256(open(p,'rb').read()).hexdigest()[:8]
-# ---- 前の日までの紙面(読むだけの静かなページ。言葉の意味も全部文で載せる)
-def plain(s): return E(re.sub(r'\[(.+?)\]',r'\1',s))
+# ---- 前の日までの紙面(形は今日の紙面と同じ。下に、言葉の意味も全部文で載せる)
+OLDJS="""document.addEventListener('click',e=>{const b=e.target.closest('.t');if(!b)return;const p=b.closest('p'),x=p.parentElement,was=b.getAttribute('aria-expanded')==='true';x.querySelectorAll('.tip').forEach(t=>t.remove());x.querySelectorAll('.t').forEach(t=>t.setAttribute('aria-expanded','false'));if(was)return;const w=[...document.querySelectorAll('#wd dt')].find(t=>t.textContent===b.dataset.t);if(!w)return;b.setAttribute('aria-expanded','true');const d=document.createElement('div');d.className='tip';d.setAttribute('role','status');d.innerHTML=w.nextElementSibling.innerHTML;p.after(d)});
+{const go=()=>{const d=/^#n-/.test(location.hash)&&document.getElementById(location.hash.slice(1));if(!d)return;const b=d.closest('.ar');if(b)b.open=true;(b||d.closest('.st')).scrollIntoView()};addEventListener('hashchange',go);go();addEventListener('load',()=>{const y=scrollY;(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{if(Math.abs(scrollY-y)<200)go()})})}"""
 def dayp(d,prv,nxt):
+    """前の日の紙面。今日の紙面と同じ形=面のトップは全文、残りは押すと開く(運営の決定 1/1)"""
     y,m,x,w=jd(d['date']);A=d['articles'];p=f'/first/d/{d["date"]}.html';top=A[0]['h']
     t=f'{long(d["date"])}の経済ニュースをわかりやすく|{NAME}';desc=f'{long(d["date"])}の大事なニュース{len(A)}本を、社会人1年目にもわかる言葉で。{top}。ほか、政治・国際・ビジネス・くらしのニュースと、用語の意味をまとめました。'
     g=ld(bc(('BizOrder','/'),(NAME,'/first/'),('これまでの紙面','/first/d/'),(long(d['date']),p)),{'@type':'NewsArticle','headline':f'{long(d["date"])}の経済ニュースをわかりやすく','description':desc,'datePublished':d['date']+'T06:00:00+09:00','dateModified':d['date']+'T06:00:00+09:00','inLanguage':'ja','image':[B+'/first/icons/ogp.png'],'author':ORG,'publisher':ORG,'mainEntityOfPage':B+p,'isAccessibleForFree':True})
-    out=''
-    for s in SK:
-        out+=f'<h2 id="s-{ID[s]}">{s}</h2>'
-        for a in [a for a in A if a['sec']==s]:
-            r=E(a['w2']) if a.get('w2') else '<b>背景</b> '+why(a,plain)
-            src=f'<p class="s"><a href="{E(a["s"][1])}" target="_blank" rel="noopener">元の記事 {E(a["s"][0])}</a></p>' if a.get('s') else ''
-            out+=f'<article id="n-{nid(a["h"])}"><h3>{E(a["h"])}</h3><p>{plain(a["e"])}</p><p>{r}</p><p><b>今後</b> {E(a["f"])}。</p>{src}</article>'
+    k=SK.index('特集');men=''.join(f'<a href="#{"top2" if s=="1面" else ID[s]}">{s}</a>' for s in SK)
     T=''.join(f'<dt>{E(k)}</dt><dd>{E(v[0])}。{E(v[1])}。'+(f' <a href="/kw/{v[2]}.html">{E(k)}をくわしく</a>' if len(v)>2 else '')+'</dd>' for k,v in d['terms'].items())
     nav=' '.join(f'<a href="{z["date"]}.html">{lab} {jd(z["date"])[1]}月{jd(z["date"])[2]}日</a>' for lab,z in(('前の日',prv),('次の日',nxt)) if z)
     return head(t,desc,p,g,'article',rel='../')+f'''<body><p class="ph" data-edge>難しいニュースを、難しいままにしない。</p>
-<div class="w pg"><main><p class="bc"><a href="/">BizOrder</a> › <a href="/first/">{NAME}</a> › <a href="./">これまでの紙面</a></p>
-<h1>{long(d["date"])}({WD[w][0]})の経済ニュースをわかりやすく</h1><p>{E(d["lead"])}</p>
-{out}
-<h2>この日の言葉</h2><dl>{T}</dl>
-<p class="ln">{nav} <a href="/first/">今日の紙面を読む</a></p></main></div>
-<footer><div class="w pg">{SIS}<p class="s">文章はAIを使って作り、元の記事と照らし合わせています。株や為替の売買をすすめるものではありません。</p></div></footer></body></html>
+<main class="old"><div class="w pg"><p class="bc"><a href="/">BizOrder</a> › <a href="/first/">{NAME}</a> › <a href="./">これまでの紙面</a></p>
+<h1>{long(d["date"])}({WD[w][0]})の経済ニュースをわかりやすく</h1><p>{E(d["lead"])}</p></div>
+<nav class="men" aria-labelledby="menh"><p class="w" id="menh">読みたい面を押すと、そこへ移動します</p><div class="w" id="men">{men}</div></nav>
+<div id="five">{"".join(story(d,s,True) for s in SK[:k])}</div>
+<div id="toku">{story(d,"特集",True)}</div>
+<div id="more">{"".join(story(d,s,True) for s in SK[k+1:])}</div>
+<div class="w pg wds"><h2>この日の言葉</h2><dl id="wd">{T}</dl>
+<p class="ln">{nav} <a href="/first/">今日の紙面を読む</a></p></div></main>
+<footer><div class="w pg">{SIS}<p class="s">文章はAIを使って作り、元の記事と照らし合わせています。株や為替の売買をすすめるものではありません。</p></div></footer><script>{OLDJS}</script></body></html>
 '''
 def lst(past):
     t='これまでの紙面|日付ごとの経済ニュース ファーストジャーナル';desc='ファーストジャーナルの、これまでの紙面の一覧です。社会人1年目にもわかる言葉で書いた経済ニュースを、日付ごとに読み返せます。その日の1面の見出しから選べます。'
