@@ -354,15 +354,18 @@ a.logo{color:inherit;text-decoration:none;cursor:pointer}
 .pane ul li{margin-bottom:6px}
 .ph{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:20px}
-.share{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;border-top:1px solid var(--line);margin-top:12px;padding-top:12px;text-align:left}
-.slab{font-weight:700;font-size:15px;color:var(--ink);white-space:nowrap;margin-right:4px}
-.sbtn{flex:1 1 auto;white-space:nowrap;text-align:center;padding:9px 8px;border-radius:999px;font-family:inherit;font-size:14px;font-weight:600;text-decoration:none;background:var(--bg);color:var(--ink);border:1px solid #d1d5db;line-height:1.3;cursor:pointer}
-.sbtn.sx{background:#000;color:#fff;border-color:#000}.sbtn.sl{background:#06c755;color:#fff;border-color:#06c755}
-@media(max-width:640px){.share{gap:5px}.slab{display:none}.sbtn{padding:9px 6px;font-size:13px}.slong{display:none}}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 20px}
 .acts button{height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:var(--bg);font-size:15px}
 .acts .btnl{display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:22px;text-decoration:none;font-size:15px}
 .acts .pri{background:var(--c);color:#fff;border-color:var(--c);font-weight:700}
+/* 共有(運営指示 2027-01-01)。BizFreshと同じ形。スマホ=「共有」を押すと開く。パソコン=真四角のアイコン */
+.share{display:flex;gap:6px}
+.acts .sbtn{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:2px;background:var(--bg);color:var(--ink);font:700 16px/1 Arial,sans-serif;text-decoration:none;cursor:pointer}
+.acts .sbtn svg,.acts .so svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;flex:none}
+.acts .sbtn.sx{background:#000;color:#fff;border-color:#000}.acts .sbtn.sl{background:#06c755;color:#fff;border-color:#06c755;font-size:12px}
+.acts .so{display:none;align-items:center;gap:6px}.shw{display:none}
+@media(max-width:640px){.acts:has(.so){gap:8px 6px}.acts:has(.so)>button,.acts:has(.so)>.btnl{padding:0 10px;font-size:14px}.acts .so{display:inline-flex}.acts .share{display:none;width:100%}.acts.on .share{display:flex}
+.acts .sbtn{flex:1 1 0;width:auto;font-weight:600;font-size:13px;font-family:inherit}.acts .sbtn.sl{font-size:13px}.sbtn svg,.shn{display:none!important}.shw{display:inline}}
 .sum{background:color-mix(in srgb,var(--c) 7%,var(--bg));border-left:4px solid var(--c);border-radius:8px;padding:14px 16px;margin:14px 0 4px}
 .sum b{font-size:14px;color:light-dark(var(--c),color-mix(in srgb,var(--c) 35%,#fff))}
 .sum p{margin:6px 0 8px;font-size:17px;line-height:1.75}
@@ -728,10 +731,10 @@ function adPick(n,fw){const ok=a=>fw?a.f:1;const m=ADS.filter(a=>ok(a)&&a.k.leng
 function adHtml(a){return a?`<li class="adl"><a href="${a.u}" target="_blank" rel="nofollow sponsored noopener" data-ad="${esc(a.t)}"><span class="pr">PR</span><span><b>${esc(a.t)}</b>${a.d?`<small>${esc(a.d)}</small>`:''}</span><span class="go">見る ›</span></a>${a.n?`<p class="adn">${esc(a.n)}</p>`:''}${a.g?`<img src="${a.g}" width="1" height="1" alt="" style="position:absolute;border:0;opacity:0">`:''}</li>`:''}
 function render(){renderNav();renderMain();renderSide();renderLearn()}
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',1800)}
-// 記事ごとの共有(運営指示)。形はニュース用語図解と同じ。リンクはその記事を直接開く(記事の印は見出しから作る)
+// 記事ごとの共有(運営指示)。形はBizFreshと同じ。リンクはその記事を直接開く(記事の印は見出しから作る)
 const nid=t=>{let h=5381,g=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h=h*33^c;g=g*31^c}return (h>>>0).toString(36)+(g>>>0).toString(36)};
 const shU=a=>'https://bizorder.jp/?utm_source=share&utm_medium=button#n-'+nid(a[3]),shT=a=>a[3]+' | BizOrder';
-function shRow(a){const u=shU(a);return `<div class="share"><span class="slab">この記事を共有</span><button class="sbtn" data-ss="sheet">共有…</button><a class="sbtn sx" data-ss="x" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(shT(a))}&url=${encodeURIComponent(u)}">Xでポスト</a><a class="sbtn sl" data-ss="line" target="_blank" rel="noopener" href="https://line.me/R/share?text=${encodeURIComponent(shT(a)+'\n'+u)}">LINEで送る</a><button class="sbtn" data-ss="copy"><span class="slong">リンクを</span>コピー</button></div>`}
+function shRow(a){const u=shU(a);return `<button class="so" aria-expanded="false"><svg viewBox="0 0 17 17" aria-hidden="true"><path d="M8.5 11V1.5M5 4.8l3.5-3.3L12 4.8M4.5 7.5H2.5v8h12v-8h-2"/></svg>共有</button><div class="share"><a class="sbtn sx" data-ss="x" title="Xでポスト" aria-label="Xでポスト" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(shT(a))}&url=${encodeURIComponent(u)}"><span class="shn" aria-hidden="true">X</span><span class="shw">X</span></a><a class="sbtn sl" data-ss="line" title="LINEで送る" aria-label="LINEで送る" target="_blank" rel="noopener" href="https://line.me/R/share?text=${encodeURIComponent(shT(a)+'\n'+u)}"><span class="shn" aria-hidden="true">LINE</span><span class="shw">LINE</span></a><button class="sbtn" data-ss="copy" title="リンクをコピー" aria-label="リンクをコピー"><svg viewBox="0 0 17 17" aria-hidden="true"><path d="M5.5 5.5h9v9h-9zM11.5 5.5v-3h-9v9h3"/></svg><span class="shw">コピー</span></button><button class="sbtn" data-ss="sheet" title="ほかのアプリで共有" aria-label="ほかのアプリで共有"><svg viewBox="0 0 17 17" aria-hidden="true"><path d="M8.5 11V1.5M5 4.8l3.5-3.3L12 4.8M4.5 7.5H2.5v8h12v-8h-2"/></svg><span class="shw">その他</span></button></div>`}
 function share(e,a){const b=e.target.closest('[data-ss]');if(!b)return;const m=b.dataset.ss;if(window.gtag)gtag('event','share',{method:m,content_type:'bizorder'});
   const cp=()=>(navigator.clipboard?navigator.clipboard.writeText(shT(a)+'\n'+shU(a)):Promise.reject()).then(()=>toast('リンクをコピーしました'),()=>toast(shU(a)));
   if(m==='sheet'&&navigator.share)navigator.share({text:shT(a),url:shU(a)}).catch(x=>{if(x&&x.name!=='AbortError')cp()});else if(m==='sheet'||m==='copy')cp()}
@@ -745,7 +748,7 @@ function open(i){
   $('pane').innerHTML=`<div class="ph"><span class="meta">${esc(IN(a[0]).n)} › ${esc(midN(a[0],a[1]))}</span><button class="x" id="close" aria-label="閉じる">×</button></div>
   <h2>${esc(a[3])}</h2>${metaHtml(a,i)}
   <div class="sum"><b>要約</b><p>${linkify(a[7],i)}</p>${kwChips(a,i)}<small>色の付いた言葉を押すと、関連する記事が出てきます。見出しと要約は編集部が元記事をもとにまとめたものです。</small></div>
-  <div class="acts"><a class="pri btnl" href="${esc(a[6])}" target="${UI.blank?'_blank':'_self'}" rel="noopener">元記事を読む</a><button id="sv" aria-pressed="${on}">${on?'保存済み':ACC?'保存する':'ログインして保存'}</button></div>${shRow(a)}
+  <div class="acts"><a class="pri btnl" href="${esc(a[6])}" target="${UI.blank?'_blank':'_self'}" rel="noopener">元記事を読む</a><button id="sv" aria-pressed="${on}">${on?'保存済み':ACC?'保存する':'ログインして保存'}</button>${shRow(a)}</div>
   ${noteHtml(a,i)}
   <div id="relk" class="rel"></div>
   <p style="margin:6px 0 0"><b>読みごたえ</b></p>${depHtml(a,i)}
@@ -754,7 +757,7 @@ function open(i){
   if(a[9]){markFw(a[9].f);(a[9].t||[]).forEach(markTm)}
   $('sheet').classList.add('on');$('close').focus();
   $('close').onclick=close;
-  $('pane').querySelector('.share').onclick=e=>share(e,a);
+  $('pane').querySelector('.acts').onclick=e=>{const o=e.target.closest('.so');if(o)o.setAttribute('aria-expanded',o.parentNode.classList.toggle('on'));else share(e,a)};
   $('sv').onclick=()=>{if(!ACC){close();openAcc('save',i);return}const k=saved.indexOf(i);if(k>=0)saved.splice(k,1);else{saved.push(i);learn(i,2);renderLearn()}storeSaved();toast(k>=0?'保存を外しました':'保存しました');open(i);renderNav();if(S.saved)renderMain()};
 }
 // 要約の中の業界キーワードをリンクにする(ほかの記事にも出てくる言葉だけ)
