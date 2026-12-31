@@ -195,13 +195,14 @@ main{padding:0 0 24px}
 .ab{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
 .ab button{border:1px solid var(--ln);background:var(--bg);color:var(--ink);padding:0 12px;min-height:36px;font-size:13px}
 .ab button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
-.share{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;border-top:1px solid var(--ln);margin-top:12px;padding-top:12px;text-align:left}
-.ab+.share{border-top:0;margin:0;padding:10px 0 8px}
-.slab{font-weight:700;font-size:15px;color:var(--ink);white-space:nowrap;margin-right:4px}
-.sbtn{flex:1 1 auto;white-space:nowrap;text-align:center;padding:9px 8px;border-radius:999px;font-family:inherit;font-size:14px;font-weight:600;text-decoration:none;background:var(--bg);color:var(--ink);border:1px solid #d1d5db;line-height:1.3;cursor:pointer}
-.sbtn.sx{background:#000;color:#fff;border-color:#000}.sbtn.sl{background:#06c755;color:#fff;border-color:#06c755}
-@media(max-width:640px){.share{gap:5px}.slab{display:none}.sbtn{padding:9px 6px;font-size:13px}.slong{display:none}}
-.side .share{gap:4px}.side .slab,.side .slong{display:none}.side .sbtn{padding:8px 4px;font-size:12px}
+/* 共有(運営指示 2027-01-01)。スマホ=「共有」を押すと開く。パソコン=「保存」の横に真四角のアイコン */
+.share{display:flex;gap:6px}
+.ab .sbtn{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:36px;height:36px;min-height:0;padding:0;border:1px solid var(--ln);background:var(--bg);color:var(--ink);font:700 15px/1 Arial,sans-serif;text-decoration:none;cursor:pointer}
+.ab .sbtn svg,.ab .so svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;flex:none}
+.ab .sbtn.sx{background:#000;color:#fff;border-color:#000}.ab .sbtn.sl{background:#06c755;color:#fff;border-color:#06c755;font-size:11px}
+.ab .so{display:none;align-items:center;gap:5px}.shw{display:none}
+@media(max-width:640px){.ab .so{display:inline-flex}.ab .share{display:none;width:100%;padding:4px 0 8px}.ab.on .share{display:flex}
+.ab .sbtn{flex:1 1 0;width:auto;height:42px;font-weight:600;font-size:13px;font-family:inherit}.ab .sbtn.sl{font-size:13px}.sbtn svg,.shn{display:none!important}.shw{display:inline}}
 .hit{animation:hit 2s ease}@keyframes hit{from{background:color-mix(in srgb,var(--ac) 22%,transparent)}to{background:transparent}}
 .sheet{position:fixed;inset:0;z-index:50;display:none;background:rgba(0,0,0,.5);align-items:flex-end;justify-content:center}
 .sheet.on{display:flex}
@@ -328,7 +329,7 @@ const old=a=>!!(a&&(a.b||a.wk)&&SEEN[a.id]&&Date.now()-SEEN[a.id]>OLDH*36e5);
 const isNew=a=>PREV&&!SEEN[a.id];
 function seen(id){if(SEEN[id])return;SEEN[id]=Date.now();clearTimeout(snT);snT=setTimeout(()=>{const lim=Date.now()-8*864e5;for(const k in SEEN)if(SEEN[k]<lim)delete SEEN[k];try{localStorage.setItem('bm-sn',JSON.stringify(SEEN))}catch(e){}},800)}
 let PICK={top:null,t2:[]};
-const acts=a=>{REG[a.id]=a;if(!a.wk&&!old(a))seen(a.id);const on=isSv(a.id);return `<div class="ab" id="ab-${a.id}"><button data-sv="${a.id}" aria-pressed="${on}">${on?'保存済み':'保存'}</button></div>${shRow(a)}`};
+const acts=a=>{REG[a.id]=a;if(!a.wk&&!old(a))seen(a.id);const on=isSv(a.id);return `<div class="ab" id="ab-${a.id}"><button data-sv="${a.id}" aria-pressed="${on}">${on?'保存済み':'保存'}</button>${shRow(a)}</div>`};
 const lead=(a,cls,openW)=>`<article class="${cls}" id="a-${a.id}"${S.read[a.id]?' data-rd':''}><div>${tags(a)}${rd(a)}</div><h3>${esc(a.h)}</h3>
 <div class="meta">${esc(a.m)}・${md(a.d)}${trm(a)}</div><p>${esc(a.s)}</p>
 <div class="bt">${openW?'':`<button data-o="${a.id}">ワケを読む</button>`}<a href="${esc(a.u)}" ${TG()}>元記事 ›</a></div>${acts(a)}
@@ -454,11 +455,12 @@ function toggleSave(id){
 }
 /* 共有(運営指示)。形はニュース用語図解と同じ。リンクはその記事を直接開く */
 const shU=a=>SITE+'?utm_source=share&utm_medium=button#a-'+a.id,shT=a=>a.h+' | BizFresh';
-const shRow=a=>{const t=encodeURIComponent(shT(a)),u=shU(a);return `<div class="share"><span class="slab">この記事を共有</span><button class="sbtn" data-ss="sheet" data-si="${a.id}">共有…</button><a class="sbtn sx" data-ss="x" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${t}&url=${encodeURIComponent(u)}">Xでポスト</a><a class="sbtn sl" data-ss="line" target="_blank" rel="noopener" href="https://line.me/R/share?text=${encodeURIComponent(shT(a)+'\n'+u)}">LINEで送る</a><button class="sbtn" data-ss="copy" data-si="${a.id}"><span class="slong">リンクを</span>コピー</button></div>`};
+const shI='<svg viewBox="0 0 17 17" aria-hidden="true"><path d="M8.5 11V1.5M5 4.8l3.5-3.3L12 4.8M4.5 7.5H2.5v8h12v-8h-2"/></svg>',cpI='<svg viewBox="0 0 17 17" aria-hidden="true"><path d="M5.5 5.5h9v9h-9zM11.5 5.5v-3h-9v9h3"/></svg>';
+const shRow=a=>{const t=encodeURIComponent(shT(a)),u=shU(a),n=(s,w)=>`<span class="shn" aria-hidden="true">${s}</span><span class="shw">${w}</span>`,l=s=>`title="${s}" aria-label="${s}"`;return `<button class="so" aria-expanded="false">${shI}共有</button><div class="share"><a class="sbtn sx" data-ss="x" ${l('Xでポスト')} target="_blank" rel="noopener" href="https://x.com/intent/post?text=${t}&url=${encodeURIComponent(u)}">${n('X','X')}</a><a class="sbtn sl" data-ss="line" ${l('LINEで送る')} target="_blank" rel="noopener" href="https://line.me/R/share?text=${encodeURIComponent(shT(a)+'\n'+u)}">${n('LINE','LINE')}</a><button class="sbtn" data-ss="copy" data-si="${a.id}" ${l('リンクをコピー')}>${cpI}<span class="shw">コピー</span></button><button class="sbtn" data-ss="sheet" data-si="${a.id}" ${l('ほかのアプリで共有')}>${shI}<span class="shw">その他</span></button></div>`};
 function share(b){const m=b.dataset.ss;if(window.gtag)gtag('event','share',{method:m,content_type:'fresh'});const a=REG[b.dataset.si];if(!a)return;
   const cp=()=>(navigator.clipboard?navigator.clipboard.writeText(shT(a)+'\n'+shU(a)):Promise.reject()).then(()=>toast('リンクをコピーしました'),()=>toast(shU(a)));
   if(m==='sheet'&&navigator.share)navigator.share({text:shT(a),url:shU(a)}).catch(e=>{if(e&&e.name!=='AbortError')cp()});else cp()}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-ss]');if(b)share(b)});
+document.addEventListener('click',e=>{const o=e.target.closest('.so');if(o){o.setAttribute('aria-expanded',o.parentNode.classList.toggle('on'));return}const b=e.target.closest('[data-ss]');if(b)share(b)});
 function openAcc(why){accMode=why==='menu'?'menu':why==='save'?'signup':'login';drawAcc(why);$('acc').classList.add('on')}
 function drawAcc(why){
   const note='<p class="hint">BizOrderと同じアカウントで使えます。どの方法でログインしても、保存した記事は別の端末でも見られます。</p>';
