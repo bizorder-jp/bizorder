@@ -43,7 +43,7 @@ NAME='ファーストジャーナル';SUB='社会人1年目から読める、経
 TITLE='社会人1年目からわかりやすい経済ニュース|ファーストジャーナル'
 DESC='社会人1年目から読める、経済ニュース。新聞が難しいと感じる新社会人や若手の社会人へ、政治・経済・国際・ビジネスの大事なニュースを毎朝、無料で。難しい用語はその場で解説します。'
 FAQ=[("ファーストジャーナルは無料で読めますか?","はい。すべての記事を無料で、登録なしで読めます。"),
-("経済ニュースの言葉がわからなくても読めますか?","はい。下線の言葉を押すと、その場で意味と身近なたとえが開きます。ページを移動したり、検索したりする必要はありません。"),
+("経済ニュースの言葉がわからなくても読めますか?","はい。下線の言葉を押すと、その場で意味の説明が開きます。ページを移動したり、検索したりする必要はありません。"),
 ("社会人1年目は、新聞やニュースを毎日どれくらい読めばいいですか?","最初の5つの面の、先頭の記事だけで十分です。5分ほどで、その日の大事なニュースがわかります。"),
 ("新社会人は、新聞とニュースサイトのどちらから始めるといいですか?","続けやすいほうで大丈夫です。新社会人のうちは、まず無料のニュースサイトでよく出る言葉に慣れ、くわしく知りたくなったら新聞に広げる方法があります。"),
 ("社会人が新聞やニュースを毎日続けるコツはありますか?","読む時間と量を先に決めることです。通勤中に1面だけ、のように小さく始めます。ここでは、読んだ面の記録が残り、休んでも段位は下がりません。"),
@@ -162,11 +162,11 @@ def index(d,past):
 <section class="qz"><div class="w" id="quiz">{qz}</div></section>
 
 <section class="tr" aria-labelledby="trh"><div class="w"><div class="trt"><div><h2 id="trh">今日の記録</h2><p id="trp"></p></div><p id="trn" aria-hidden="true"></p></div><nav id="trail" aria-label="今日の面と、読んだかどうか"></nav><div id="dan"></div></div></section>
-<section class="sh" aria-labelledby="shh"><div class="w"><div><h2 id="shh">この紙面を共有する</h2><p>同期や後輩と同じニュースを読むと、話のきっかけになります。</p><button class="so" aria-expanded="false"><svg class="ic g" viewBox="0 0 17 17" aria-hidden="true"><path d="M8.5 11V1.5M5 4.8l3.5-3.3L12 4.8M4.5 7.5H2.5v8h12v-8h-2"/></svg>共有する</button><div class="share" id="shr" hidden></div></div><div id="hm"><h3>毎朝読むなら、ホーム画面に</h3><p><b>iPhone</b> Safariの共有ボタン(四角と上向きの矢印)を押し、「ホーム画面に追加」を選びます。共有ボタンが見えないときは、「…」の中にあります。</p><p><b>Android</b> Chromeの右上の「︙」を押し、「ホーム画面に追加」を選びます。「アプリをインストール」と出る端末もあります。</p></div></div></section>
 <section class="end"><div class="w"><div id="day"></div><div id="shi"></div></div></section>
+<section class="sh" id="hm" aria-labelledby="hmh"><div class="w"><h2 id="hmh">毎朝読むなら、ホーム画面に</h2><div class="hmb"><p><b>iPhone</b> Safariの共有ボタン(四角と上向きの矢印)を押し、「ホーム画面に追加」を選びます。共有ボタンが見えないときは、「…」の中にあります。</p><p><b>Android</b> Chromeの右上の「︙」を押し、「ホーム画面に追加」を選びます。「アプリをインストール」と出る端末もあります。</p></div></div></section>
 
 </main>
-<footer><div class="w"><div class="fg2"><div><h3>難しいニュースを、難しいままにしない。</h3><p>{SUB}。ニュースを選んで要点を紹介する、無料のサイトです。くわしい内容は、元の記事でお読みください。</p></div><div><h3>編集方針</h3><ul><li>すべてのニュースに、元の記事へのリンクをつけます</li><li>事実と、編集部の見方を分けて書きます。「今後」は編集部の予想で、外れることもあります</li><li>意見が分かれる話は、両方の言い分を並べます</li><li>まちがいがあれば直し、直したことを記事に書きます</li><li>文章はAIを使って作り、元の記事と照らし合わせます</li></ul></div></div><section class="qa" aria-labelledby="qah"><h3 id="qah">よくある質問</h3><div>{"".join(f"<div><h4>{E(q)}</h4><p>{E(a)}</p></div>" for q,a in FAQ)}</div></section>{back(past)}{SIS}<p style="margin-top:20px" class="s">設定は、この端末のブラウザーの中だけに残ります。読んだ記録と保存した記事も、ログインしないときは同じです。株や為替の売買をすすめるものではありません。</p></div></footer>
+<footer><div class="w"><div class="fg2"><div><h3>難しいニュースを、難しいままにしない。</h3><p>{SUB}。ニュースを選んで要点を紹介する、無料のサイトです。くわしい内容は、元の記事でお読みください。</p><div class="tell"><button class="so" aria-expanded="false"><svg class="ic g" viewBox="0 0 17 17" aria-hidden="true"><path d="M8.5 11V1.5M5 4.8l3.5-3.3L12 4.8M4.5 7.5H2.5v8h12v-8h-2"/></svg>このサイトを知り合いに教える</button><div class="share" id="shr" hidden></div></div></div><div><h3>編集方針</h3><ul><li>すべてのニュースに、元の記事へのリンクをつけます</li><li>事実と、編集部の見方を分けて書きます。「今後」は編集部の予想で、外れることもあります</li><li>意見が分かれる話は、両方の言い分を並べます</li><li>まちがいがあれば直し、直したことを記事に書きます</li><li>文章はAIを使って作り、元の記事と照らし合わせます</li></ul></div></div><section class="qa" aria-labelledby="qah"><h3 id="qah">よくある質問</h3><div>{"".join(f"<div><h4>{E(q)}</h4><p>{E(a)}</p></div>" for q,a in FAQ)}</div></section>{back(past)}{SIS}<p style="margin-top:20px" class="s">設定は、この端末のブラウザーの中だけに残ります。読んだ記録と保存した記事も、ログインしないときは同じです。株や為替の売買をすすめるものではありません。</p></div></footer>
 
 <dialog id="sv" aria-labelledby="svh"><div class="dh"><h2 id="svh">保存した記事</h2><button data-x>閉じる</button></div><div class="db" id="svl"></div></dialog>
 <dialog id="cf" aria-labelledby="cfh"><div class="dh"><h2 id="cfh">設定</h2><button data-x>閉じる</button></div><form class="db" id="cff"></form></dialog>

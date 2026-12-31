@@ -230,3 +230,8 @@ footer .ln{margin-top:26px;font-size:14px;line-height:2}footer .ln a{margin-righ
 /* 面のトップの左側で、数字が出せないときの大きな文字。意見の面は、2つの立場を見出しの大きさで */
 .word{font:500 clamp(30px,3.4vw,42px)/1.4 var(--hd);color:var(--key);margin-top:8px;word-break:auto-phrase;text-wrap:balance}
 .l .five{display:block;margin-top:10px}.l .five p{font-size:18px;line-height:1.7;color:var(--ink);margin:0}.l .five p+p{margin-top:20px;padding-top:18px;border-top:1px solid #c3d5cf}.l .five b{display:block;font:500 clamp(30px,3vw,38px)/1.4 var(--hd);color:var(--key);white-space:nowrap}
+
+/* サイトの紹介(ページの下の説明の中)と、ホーム画面の案内 */
+.tell .so{margin:10px 0 0;font-size:15px}.tell .share{margin-top:8px;flex-wrap:wrap}
+.sh .hmb{display:grid;grid-template-columns:1fr 1fr;gap:8px 48px;margin-top:12px}@media(max-width:760px){.sh .hmb{grid-template-columns:1fr}}
+.sh .w{display:block}
