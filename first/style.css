@@ -226,3 +226,7 @@ footer .ln{margin-top:26px;font-size:14px;line-height:2}footer .ln a{margin-righ
 .slab:empty{display:none}.ar .share{margin:4px 0 26px}.db .share{margin:0 0 20px}.db .slab{display:none}
 .share[hidden]{display:none}.so{display:flex;align-items:center;gap:7px;font-size:14px;line-height:1.7;color:var(--key);padding:8px 0;margin-left:auto;white-space:nowrap}.so+.sb{margin-left:0}.so:hover,.so[aria-expanded=true]{text-decoration:underline;text-underline-offset:5px}.sh .so{margin:10px 0 0;font-size:16px}.tx+.share{margin-top:8px}
 .ag{display:flex;gap:18px;margin-left:auto}.ag .so,.ag .sb{margin-left:0}
+
+/* 面のトップの左側で、数字が出せないときの大きな文字。意見の面は、2つの立場を見出しの大きさで */
+.word{font:500 clamp(30px,3.4vw,42px)/1.4 var(--hd);color:var(--key);margin-top:8px;word-break:auto-phrase;text-wrap:balance}
+.l .five{display:block;margin-top:10px}.l .five p{font-size:18px;line-height:1.7;color:var(--ink);margin:0}.l .five p+p{margin-top:20px;padding-top:18px;border-top:1px solid #c3d5cf}.l .five b{display:block;font:500 clamp(30px,3vw,38px)/1.4 var(--hd);color:var(--key);white-space:nowrap}
