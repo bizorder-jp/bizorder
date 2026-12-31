@@ -168,9 +168,9 @@ def index(d,past):
 </main>
 <footer><div class="w"><div class="fg2"><div><h3>難しいニュースを、難しいままにしない。</h3><p>{SUB}。ニュースを選んで要点を紹介する、無料のサイトです。くわしい内容は、元の記事でお読みください。</p><div class="tell"><button class="so" aria-expanded="false"><svg class="ic g" viewBox="0 0 17 17" aria-hidden="true"><path d="M8.5 11V1.5M5 4.8l3.5-3.3L12 4.8M4.5 7.5H2.5v8h12v-8h-2"/></svg>このサイトを知り合いに教える</button><div class="share" id="shr" hidden></div></div></div><div><h3>編集方針</h3><ul><li>すべてのニュースに、元の記事へのリンクをつけます</li><li>事実と、編集部の見方を分けて書きます。「今後」は編集部の予想で、外れることもあります</li><li>意見が分かれる話は、両方の言い分を並べます</li><li>まちがいがあれば直し、直したことを記事に書きます</li><li>文章はAIを使って作り、元の記事と照らし合わせます</li></ul></div></div><section class="qa" aria-labelledby="qah"><h3 id="qah">よくある質問</h3><div>{"".join(f"<div><h4>{E(q)}</h4><p>{E(a)}</p></div>" for q,a in FAQ)}</div></section>{back(past)}{SIS}<p style="margin-top:20px" class="s">設定は、この端末のブラウザーの中だけに残ります。読んだ記録と保存した記事も、ログインしないときは同じです。株や為替の売買をすすめるものではありません。</p></div></footer>
 
-<dialog id="sv" aria-labelledby="svh"><div class="dh"><h2 id="svh">保存した記事</h2><button data-x>閉じる</button></div><div class="db" id="svl"></div></dialog>
-<dialog id="cf" aria-labelledby="cfh"><div class="dh"><h2 id="cfh">設定</h2><button data-x>閉じる</button></div><form class="db" id="cff"></form></dialog>
-<dialog id="ac" aria-labelledby="ach"><div class="dh"><h2 id="ach">ログイン</h2><button data-x>閉じる</button></div><div class="db" id="acb"></div></dialog>
+<dialog id="sv" aria-labelledby="svh"><div class="dh"><h2 id="svh" tabindex="-1" autofocus>保存した記事</h2><button data-x>閉じる</button></div><div class="db" id="svl"></div></dialog>
+<dialog id="cf" aria-labelledby="cfh"><div class="dh"><h2 id="cfh" tabindex="-1" autofocus>設定</h2><button data-x>閉じる</button></div><form class="db" id="cff"></form></dialog>
+<dialog id="ac" aria-labelledby="ach"><div class="dh"><h2 id="ach" tabindex="-1" autofocus>ログイン</h2><button data-x>閉じる</button></div><div class="db" id="acb"></div></dialog>
 <div id="ts" role="status" hidden></div>
 <script type="application/json" id="ed">{ej}</script>
 <script src="app.js?v={ver('first/app.js')}"></script>

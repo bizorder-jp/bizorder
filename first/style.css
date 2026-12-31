@@ -235,3 +235,10 @@ footer .ln{margin-top:26px;font-size:14px;line-height:2}footer .ln a{margin-righ
 .tell .so{margin:10px 0 0;font-size:15px}.tell .share{margin-top:8px;flex-wrap:wrap}
 .sh .hmb{display:grid;grid-template-columns:1fr 1fr;gap:8px 48px;margin-top:12px}@media(max-width:760px){.sh .hmb{grid-template-columns:1fr}}
 .sh .w{display:block}
+
+/* 保存した記事。指で左に動かすと「削除」が出る。マウスのときは、はじめから右に小さく出す */
+.dh h2:focus{outline:none}
+.sw{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}.sw::-webkit-scrollbar{display:none}
+.sw>details{flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:start}.rm{flex:0 0 88px;scroll-snap-align:end;background:#a23b32;color:#fff;font-size:16px;font-weight:500}
+.swd{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;border-top:1px solid var(--line);color:var(--sub);font-size:15px}
+@media(hover:hover) and (pointer:fine){.sw{overflow:visible}.sw>details{flex:1 1 0}.rm{flex:0 0 auto;align-self:flex-start;margin:22px 0 0 14px;background:none;color:var(--sub);font-size:14px;font-weight:400;text-decoration:underline;text-underline-offset:4px}.swh{display:none}}
