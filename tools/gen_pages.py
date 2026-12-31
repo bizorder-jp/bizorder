@@ -44,8 +44,7 @@ RICH={}
 if os.path.exists('tools/kw_rich.json'):
     for o in json.load(open('tools/kw_rich.json',encoding='utf8')):RICH[int(o['j'])]=o
 NAME2J={t['n']:i for i,t in enumerate(KW)}
-CSS+='.one{font-size:18px;font-weight:700;background:#eef3ff;color:#1d3a7a;border-radius:12px;padding:14px 16px;margin:8px 0 6px}.fig{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:10px;margin:6px 0}.fig svg{display:block;width:100%;height:auto;max-width:520px;margin:0 auto}.imp{margin:0;padding:0;list-style:none}.imp li{padding:6px 0;border-bottom:1px solid #f0f1f4}.imp b{color:#24365e;margin-right:8px}.mis{background:#fff8e6;border:1px solid #f1d48a;border-radius:14px;padding:14px 16px}.qz{border:1px solid #e5e7eb;border-radius:14px;padding:12px 16px;margin:10px 0}.qz p{margin:0 0 8px;font-weight:700}.qz button{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border:1px solid #c9d1e3;border-radius:10px;background:#fff;font-size:15px;color:#1a2238;cursor:pointer}.qz button.ok{background:#e7f6ec;border-color:#3b8c5a}.qz button.ng{background:#fdecec;border-color:#c44}.qz .ex{display:none;font-size:14px;color:#3b4660;margin-top:6px}.qz.done .ex{display:block}'
-QJS='<script>document.querySelectorAll(".qz").forEach(function(q){var a=+q.dataset.a;q.querySelectorAll("button").forEach(function(b,i){b.onclick=function(){if(q.classList.contains("done"))return;q.classList.add("done");b.classList.add(i===a?"ok":"ng");q.querySelectorAll("button")[a].classList.add("ok");try{gtag("event","kw_quiz",{ok:i===a})}catch(e){}}})})</script>'
+CSS+='.one{font-size:18px;font-weight:700;background:#eef3ff;color:#1d3a7a;border-radius:12px;padding:14px 16px;margin:8px 0 6px}.fig{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:10px;margin:6px 0}.fig svg{display:block;width:100%;height:auto;max-width:520px;margin:0 auto}.imp{margin:0;padding:0;list-style:none}.imp li{padding:6px 0;border-bottom:1px solid #f0f1f4}.imp b{color:#24365e;margin-right:8px}.mis{background:#fff8e6;border:1px solid #f1d48a;border-radius:14px;padding:14px 16px}'
 def _w(t,n):
     t=str(t or '');return [t[i:i+n] for i in range(0,len(t),n)][:2] or ['']
 def _txt(x,y,t,size,col,weight=400,n=14):
@@ -105,16 +104,6 @@ def rich(t,j):
     if r.get('mis'):h+=f'<h2>よくある誤解</h2><div class="mis">{E(r["mis"])}</div>\n'
     if r.get('use'):h+=f'<h2>ニュースではこう使われる</h2><div class="box"><p>{E(r["use"])}</p></div>\n'
     return h
-def quiz(j):
-    r=RICH.get(j)
-    if not r or not r.get('q'):return ''
-    h='<h2>確認クイズ</h2>'
-    for q in r['q'][:3]:
-        try:a=int(q[2])
-        except Exception:continue
-        if not(0<=a<len(q[1])):continue
-        h+=f'<div class="qz" data-a="{a}"><p>{E(q[0])}</p>'+''.join(f'<button type="button">{E(c)}</button>' for c in q[1])+f'<div class="ex">{E(q[3] if len(q)>3 else "")}</div></div>'
-    return h+'\n'
 def nxt(j):
     r=RICH.get(j)
     if not r:return ''
@@ -138,9 +127,9 @@ for j,t in enumerate(KW):
     h+=f'<h2>意味</h2><div class="box"><p>{E(t["n"])}とは、{E(t["m"])}。</p></div>\n<h2>ビジネスへの影響</h2><div class="box"><p>{E(t["i"])}。</p></div>\n'+rich(t,j)
     if ra: h+='<h2>最近の関連ニュース</h2>'+''.join(art(a) for a in ra)+'\n'
     h+=f'<!-- アフィリエイト枠(キャサリン担当・点検と運営OK後に中身を入れる)。分野={E(t["c"])}。中身が空なら表示されない -->\n<div class="aff" data-cat="{E(t["c"])}"></div>\n'
-    h+=quiz(j)+nxt(j)
+    h+=nxt(j)
     if same: h+='<h2>同じ分野の用語</h2><div class="rel">'+''.join(f'<a href="{i}.html">{E(x["n"])}</a>' for i,x in same)+'</div>\n'
-    h+=f'<div class="nav"><span>{("<a href=\"%d.html\">‹ %s</a>"%(j-1,E(KW[j-1]["n"]))) if j else ""}</span>{("<a href=\"%d.html\">%s ›</a>"%(j+1,E(KW[j+1]["n"]))) if j<len(KW)-1 else ""}</div>\n'+(QJS if RICH.get(j,{}).get('q') else '')+FOOT
+    h+=f'<div class="nav"><span>{("<a href=\"%d.html\">‹ %s</a>"%(j-1,E(KW[j-1]["n"]))) if j else ""}</span>{("<a href=\"%d.html\">%s ›</a>"%(j+1,E(KW[j+1]["n"]))) if j<len(KW)-1 else ""}</div>\n'+FOOT
     open(f'kw/{j}.html','w',encoding='utf8').write(h)
     if j not in NOIDX: urls.append((p,max([KW_LM]+[a[5] for a in ra])))
 h=head(f'ニュース用語{len(KW)}語の解説一覧 | BizOrder',f'新聞・ニュースでよく出る経済・ビジネス用語{len(KW)}語を、意味とビジネスへの影響でわかりやすく解説。','/kw/','website')
@@ -241,7 +230,7 @@ try:
 except Exception as _e: print('splash count skip',_e)
 if s2!=s: open('index.html','w',encoding='utf8').write(s2)
 print('kw',len(KW),'ind',len(IND),'sitemap',len(rows))
-# ---- 用語ページの新構成(図解・クイズ等)を上書き(237行。データがあれば必ず実行=新構成が消えないように)
+# ---- 用語ページの新構成(図解等)を上書き(237行。データがあれば必ず実行=新構成が消えないように)
 if os.path.exists('tools/kw_v2_data.py'):
     import subprocess;subprocess.run([sys.executable,'tools/gen_kw_v2.py'],check=True)
 # ---- 検索向けの仕上げ(構造化データ・フレームワークのニュース実例)。いちばん最後に実行

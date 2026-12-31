@@ -3,6 +3,7 @@
 使い方(リポジトリ直下): python3 tools/gen_yougo_pages.py   (何度実行しても同じ結果)
 - 元データ: yougo/terms.json(基本)+ yougo/detail.json(くわしい中身・本の広告)
 - 作り: /kw/ と同じ head()/FOOT を gen_pages.py から借りる。今の /yougo/ の画面は変えない
+- 確認クイズは2027-01-01に廃止(入れない)
 - 本の広告は1ページ1枠(その語の bk があればその本、なければ分野の本)
 - sitemap.xml へ /yougo/t/{id}.html を追記(既存の /yougo/t/ 行は消してから入れ直す)
 - 毎日の gen_pages.py も sitemap.xml を作り直すときに yougo/t/ のファイルを数えて入れる(翌朝に消えないように。2026-12-18 カルロス点検の必須)。lastmod は両方とも YG_LM"""
@@ -20,8 +21,7 @@ T=json.load(open('yougo/terms.json',encoding='utf8'))
 D=json.load(open('yougo/detail.json',encoding='utf8'))
 DT,BK,BC=D['t'],D['b'],D['c']
 NM={t['id']:t['name'] for t in T}
-EXTRA='.qz{border:1px solid #e5e7eb;border-radius:14px;padding:12px 16px;margin:12px 0}.qz b{display:block;margin-bottom:6px}.qz button{display:block;width:100%;text-align:left;font:inherit;font-size:16px;padding:10px 12px;margin:6px 0;border:1px solid #cbd2e0;border-radius:10px;background:#fff}.qz button.ok{background:#e7f6ec;border-color:#2f7d4a}.qz button.ng{background:#fdecec;border-color:#b4232a}.qz .rs{font-size:14px;color:#4a5670;margin:6px 0 0}.adc{display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit;border:1px solid #e5e7eb;border-radius:12px;padding:12px 14px;margin:10px 0}.adc b{display:block;color:#24365e}.adc small{color:#6b7280}.adc a{display:inline-block;padding:4px 0}.adc .go{margin-left:auto;color:#24365e;font-weight:700}'
-JS='<script>document.querySelectorAll(".qz").forEach(function(q){var a=+q.dataset.a;q.querySelectorAll("button").forEach(function(b,i){b.onclick=function(){if(q.dataset.done)return;q.dataset.done=1;b.classList.add(i===a?"ok":"ng");q.querySelectorAll("button")[a].classList.add("ok");q.querySelector(".rs").hidden=false}})})</script>'
+EXTRA='.adc{display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit;border:1px solid #e5e7eb;border-radius:12px;padding:12px 14px;margin:10px 0}.adc b{display:block;color:#24365e}.adc small{color:#6b7280}.adc a{display:inline-block;padding:4px 0}.adc .go{margin-left:auto;color:#24365e;font-weight:700}'
 def book(t):
     b=BK.get(t)
     if not b:return ''
@@ -30,16 +30,11 @@ def book(t):
     at='rel="nofollow sponsored noopener" style="word-wrap:break-word;"' if ad else 'rel="nofollow noopener"'
     pr='<span class="pr">PR</span>' if ad else ''
     return f'<div class="adc">{pr}<span><b><a href="{b[2]}" target="_blank" {at}>『{E(b[0])}』</a></b><small>{E(b[1])}|楽天ブックスへ移動します</small></span></div>'
-def quiz(qs):
-    h=''
-    for qi,(q,ch,a,ex) in enumerate(qs):
-        h+=f'<div class="qz" data-a="{a}"><b>Q{qi+1}. {E(q)}</b>'+''.join(f'<button type="button">{E(c)}</button>' for c in ch)+f'<p class="rs" hidden>{E(ex)}</p></div>'
-    return h
 os.makedirs('yougo/t',exist_ok=True)
 for t in T:
     i=t['id'];d=DT.get(str(i),{});name=t['name'];p=f'/yougo/t/{i}.html'
-    title=f'{name}とは?意味・例・確認クイズ | BizOrder用語図解'
-    desc=f'{name}とは、{t["one"]}。身近な例・よくある誤解・確認クイズ付きでやさしく解説します。'
+    title=f'{name}とは?意味・例・よくある誤解 | BizOrder用語図解'
+    desc=f'{name}とは、{t["one"]}。身近な例・よくある誤解つきでやさしく解説します。'
     h=head(title,desc,p).replace('</style>',EXTRA+'</style>',1).replace('<meta name="description"','<meta name="robots" content="noindex,follow"><meta name="description"',1)  # 検索には出さない(2026-12-29。ページは今までどおり読める)
     h+=f'<a class="top" href="/yougo/">← BizOrder用語図解 トップへ</a>\n<p><span class="cat">{E(t["cat"])}</span></p><h1>{E(name)}とは</h1>\n'
     h+=f'<div class="one">{E(t["one"])}</div>\n'
@@ -50,13 +45,12 @@ for t in T:
     if d.get('ex'):h+='<h2>身近な例</h2>'+''.join(f'<div class="ex"><b>{E(a)}</b>{E(b)}</div>' for a,b in d['ex'])+'\n'
     if d.get('ms'):h+='<h2>よくある誤解・つまずき</h2><div class="box"><ul>'+''.join(f'<li>{E(x)}</li>' for x in d['ms'])+'</ul></div>\n'
     if d.get('w') or d.get('nw'):h+='<h2>使う場面</h2><div class="box"><ul>'+(f'<li><b>向く</b>:{E(d["w"])}</li>' if d.get('w') else '')+(f'<li><b>向かない</b>:{E(d["nw"])}</li>' if d.get('nw') else '')+'</ul></div>\n'
-    if t.get('q'):h+='<h2>確認クイズ</h2>'+quiz(t['q'])+'\n'
     bk=(d.get('bk') or [None])[0] or BC.get(t['cat'])
     ad=book(bk) if bk else ''
     if ad:h+='<div class="aff" data-place="yougo_page">'+ad+'</div>\n'  # 本が見つからないときは枠ごと出さない
     rel=[r for r in t.get('rel',[]) if r in NM and r!=i][:5]
     if rel:h+='<h2>つながる用語</h2><div class="rel">'+''.join(f'<a href="/yougo/t/{r}.html">{E(NM[r])}</a>' for r in rel)+'</div>\n'
-    h+=FOOT.replace('</body>',JS+'</body>')
+    h+=FOOT
     open(f'yougo/t/{i}.html','w',encoding='utf8').write(h)
 # sitemap(入れ直し)
 s=open('sitemap.xml',encoding='utf8').read()

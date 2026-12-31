@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """用語ページ新構成(237行・12/13)。gen_pages.py のあとに実行: python3 tools/gen_kw_v2.py
 tools/kw_v2_data.py の W にある語だけ kw/<j>.html を新構成で上書き(冪等)。
-構成:①ひとこと②図解(SVG自動生成:chain/updown/relation/timeline)③身近な例④仕事への影響⑤よくある誤解⑥ニュースでの使われ方⑦確認クイズ3問⑧次に読む"""
+構成:①ひとこと②図解(SVG自動生成:chain/updown/relation/timeline)③身近な例④仕事への影響⑤よくある誤解⑥ニュースでの使われ方⑦次に読む(確認クイズは2027-01-01に廃止。入れない)"""
 import os,sys,json,html,re
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));os.chdir(R);sys.path.insert(0,'tools')
 from kw_v2_data import W
@@ -135,16 +135,6 @@ def numbox(j):
         h+=f'<p class="nv">{E(t)}</p><p class="ns">出典:{s_}</p>'
     return h+'</div>\n'
 NOFIG={int(l.split()[0]) for l in open('tools/kw_nofig.txt',encoding='utf8') if l.strip() and not l.startswith('#')}
-def quiz(j,qs):
-    h='';
-    for qi,(q,ch,a,ex) in enumerate(qs):
-        k=(j+qi)%3;order=list(range(3));order=order[k:]+order[:k]  # 正解位置をずらす
-        h+=f'<div class="qz" data-a="{order.index(a)}"><b>Q{qi+1}. {E(q)}</b>'
-        for pos,ci in enumerate(order):h+=f'<button type="button" data-i="{pos}">{E(ch[ci])}</button>'
-        h+=f'<p class="rs" hidden>{E(ex)}</p></div>'
-    return h
-CSSX='.qz{border:1px solid #e5e7eb;border-radius:14px;padding:12px 16px;margin:12px 0}.qz b{display:block;margin-bottom:6px}.qz button{display:block;width:100%;text-align:left;font:inherit;font-size:16px;padding:10px 12px;margin:6px 0;border:1px solid #24365e;border-radius:10px;background:#fff;color:#24365e;cursor:pointer}.qz button.ok{background:#e7f3ea;border-color:#2f7d4a}.qz button.ng{background:#fbeaea;border-color:#8f2a2a}.rs{font-size:15px;color:#374151;margin:6px 0 0}'
-JS='<script>document.querySelectorAll(".qz").forEach(function(q){var a=+q.dataset.a;q.querySelectorAll("button").forEach(function(b){b.onclick=function(){if(q.dataset.done)return;q.dataset.done=1;q.querySelectorAll("button").forEach(function(x,i){if(i==a)x.className="ok"});if(+b.dataset.i!=a)b.className="ng";q.querySelector(".rs").hidden=false}})})</script>'
 # 検索で6〜11位の10語だけ、題・説明文・最初の答えを差しかえる(12/17 運営OK・案1)。tools/kw_seo.json: {j:{t:題,d:説明文,a:答え}}
 SEO=json.load(open('tools/kw_seo.json',encoding='utf8')) if os.path.exists('tools/kw_seo.json') else {}
 # 検索に出さない語(tools/kw_noindex.txt。サイト内からは読める)
@@ -156,11 +146,11 @@ for w in W:
         if a[3] in seen:continue
         seen.add(a[3]);ra.append(a)
     ra=ra[:3]
-    title=f'{name}とは?'+('' if j in NOFIG else '図でわかる')+'意味・仕事への影響・確認クイズ | BizOrder'
-    desc=f'{name}とは、{t["m"]}。'+('' if j in NOFIG else '図解・')+'身近な例・業界別の影響・クイズ付きでやさしく解説します。'
+    title=f'{name}とは?'+('' if j in NOFIG else '図でわかる')+'意味・仕事への影響 | BizOrder'
+    desc=f'{name}とは、{t["m"]}。'+('' if j in NOFIG else '図解・')+'身近な例・業界別の影響つきでやさしく解説します。'
     so=SEO.get(str(j))
     if so: title=so['t']+' | BizOrder';desc=so['d']
-    h=head(title,desc,p).replace('</style>',CSSX+CSSX2+'</style>',1)
+    h=head(title,desc,p).replace('</style>',CSSX2+'</style>',1)
     if j in NOIDX: h=h.replace('<meta name="description"','<meta name="robots" content="noindex,follow"><meta name="description"',1)
     h+=f'<a class="top" href="../">← BizOrder トップへ</a> ・ <a href="index.html">ニュース用語一覧</a>\n<p><span class="cat">{E(t["c"])}</span></p><h1>{E(name)}とは</h1>\n'
     h+=f'<h2>ひとことで</h2><div class="box"><p><b>{E(w["one"])}</b></p><p>{E(so["a"] if so else t["m"]+"。")}</p></div>\n'
@@ -179,10 +169,9 @@ for w in W:
     h+=f'<h2>よくある誤解</h2><div class="box"><p>{E(w["mis"])}</p></div>\n'
     if ra:
         h+='<h2>ニュースでの使われ方</h2><p>'+E(f'ニュースでは、{name}は「{w["ctx"]}」場面で使われます。')+'</p>'+''.join(art(a) for a in ra)+'\n'
-    h+='<h2>確認クイズ</h2>'+quiz(j,w['q'])+'\n'
     h+=f'<div class="aff" data-cat="{E(t["c"])}"></div>\n'
     nx=[(NM[n],n) for n in w['nx'] if n in NM]
     h+='<h2>次に読む用語</h2><div class="rel">'+''.join(f'<a href="{i}.html">{E(n)}</a>' for i,n in nx)+'</div>\n'
-    h+=FOOT.replace('</body>',JS+'</body>')
+    h+=FOOT
     open(f'kw/{j}.html','w',encoding='utf8').write(h)
 print('v2 pages',len(W))

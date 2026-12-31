@@ -40,7 +40,7 @@ def listpage(p,u,nm,ds,it):
     s=re.sub('(<meta (?:property="og:description"|name="description") content=")[^"]*',lambda m:m[1]+E(ds),s)
     save(p,s0,put(s,[bc(('BizOrder','/'),(nm,u)),lst(u,nm,it)]))
 listpage('fw/index.html','/fw/','ビジネスフレームワーク一覧','3C分析・SWOT分析・PDCAなど、ビジネスフレームワーク100個の一覧。戦略・マーケティング・会計・組織・思考・現場の分野別に、使い方の手順、業界別の活用例、よくある失敗を1ページずつ解説します。',[(f['n'],f'/fw/{i}.html') for i,f in enumerate(L['fw'])])
-listpage('kw/index.html','/kw/','ニュース用語一覧',f'実質GDP・政策金利・為替・インフレなど、新聞やニュースに出る経済・ビジネス用語{len(L["kw"])}語の一覧。意味、身近な例、業界別の影響、確認クイズを1語1ページで(多くは図解つき)まとめています。',[(k['n'],f'/kw/{j}.html') for j,k in enumerate(L['kw'])])
+listpage('kw/index.html','/kw/','ニュース用語一覧',f'実質GDP・政策金利・為替・インフレなど、新聞やニュースに出る経済・ビジネス用語{len(L["kw"])}語の一覧。意味、身近な例、業界別の影響を1語1ページで(多くは図解つき)まとめています。',[(k['n'],f'/kw/{j}.html') for j,k in enumerate(L['kw'])])
 # 説明文が60字未満のページだけ、本文にある内容で補う(用語=仕事への影響の1文)
 def desc_add(p,add):
     s0=s=open(p,encoding='utf8').read();d=g('<meta name="description" content="([^"]*)"',s)
