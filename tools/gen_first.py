@@ -123,7 +123,7 @@ def story(d,s,past=False):
     nm=f'<p class="sec">{"今日の特集" if toku and not past else s}</p>';h='' if top and not past else f'<h2>{E(a["h"])}</h2>'
     if toku:
         n='<p class="s" style="margin-top:6px">特集は、曜日ごとにテーマが変わります。</p><ul class="wd">'+''.join(f'<li{" class=on" if i==w else ""}><span>{x}</span>{y}</li>' for i,(x,y) in enumerate(WD))+'</ul>'
-        im=d['toku_art'];pic=f'<figure class="pic"><img src="{"../" if past else ""}{E(im["src"])}" alt="{E(im["alt"])}" width="560" height="420" loading="lazy"></figure>'
+        im=d['toku_art'];pic=f'<figure class="pic"><img src="{"../" if past else ""}{E(av(im["src"]))}" alt="{E(im["alt"])}" width="560" height="420" loading="lazy"></figure>'
         return f'<section class="st toku" id="feature"><p class="brk">ここで、ひと休み。</p><div class="w"><div class="l">{pic}{n}</div><div class="r">{nm}{h}{body(a,past)}{talk(a)}</div>{"" if past else rb(s)+'<nav class="nx" id="nx" aria-label="このあとの面"></nav>'}</div></section>'
     num=a.get('n','')
     if past: num=re.sub(r'<p class="look">.*?</p>','',num)  # 1面の絵の説明。前の日の紙面には絵がない
@@ -149,7 +149,7 @@ def index(d,past):
     y,m,x,w=jd(d['date']);led={s:next(a for a in d['articles'] if a['sec']==s) for s in SK};k=SK.index('特集')
     items={'@type':'ItemList','name':f'{long(d["date"])}の紙面','itemListElement':[{'@type':'ListItem','position':i+1,'name':led[s]['h'],'url':f'{B}/first/#{"top2" if s=="1面" else ID[s]}'} for i,s in enumerate(SK)]}
     g=ld({'@type':'WebSite','name':NAME,'alternateName':['Fジャーナル','ファーストジャーナル by BizOrder'],'url':B+'/first/','description':DESC,'inLanguage':'ja','publisher':ORG},bc(('BizOrder','/'),(NAME,'/first/')),items,{'@type':'FAQPage','mainEntity':[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':a}} for q,a in FAQ]})
-    H=d['hero'];art='<svg id="mt" aria-hidden="true"></svg>' if H.get('js') else f'<picture id="mt"><source media="(max-width:760px)" srcset="{E(H.get("sp") or H["pc"])}"><img src="{E(H["pc"])}" alt="" fetchpriority="high"></picture>'
+    H=d['hero'];art='<svg id="mt" aria-hidden="true"></svg>' if H.get('js') else f'<picture id="mt"><source media="(max-width:760px)" srcset="{E(av(H.get("sp") or H["pc"]))}"><img src="{E(av(H["pc"]))}" alt="" fetchpriority="high"></picture>'
     ed={'date':d['date'],'label':f'{m}月{x}日','hero':H.get('js',''),'id':ID,'quiz':{'c':d['quiz']['c'],'a':d['quiz']['a'],'x':d['quiz']['x']},'terms':d['terms'],'a':[{q:v for q,v in a.items() if q in('sec','h','e','w','w2','f','s')} for a in d['articles']]}
     ej=json.dumps(ed,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
     Q=d['quiz'];qz=f'<h2>今日の1問</h2><div><p class="qq">{E(Q["q"])}</p>'+''.join(f'<button data-c="{i}">{E(c)}</button>' for i,c in enumerate(Q['c']))+'<p id="ans" aria-live="polite"></p></div>'
@@ -180,6 +180,8 @@ def index(d,past):
 <script src="app.js?v={ver('first/app.js')}"></script>
 </body></html>
 '''
+# 絵にも版の番号を付ける。付けないと、絵だけ直したときに、読者の端末に前の絵が残る(2027-01-01に起きた)
+def av(p): return p+'?v='+ver('first/'+p)
 def ver(p):
     import hashlib;return hashlib.sha256(open(p,'rb').read()).hexdigest()[:8]
 # ---- 前の日までの紙面(形は今日の紙面と同じ。下に、言葉の意味も全部文で載せる)
