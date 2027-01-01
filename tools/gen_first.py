@@ -187,11 +187,13 @@ def ver(p):
 # ---- 前の日までの紙面(形は今日の紙面と同じ。下に、言葉の意味も全部文で載せる)
 OLDJS="""document.addEventListener('click',e=>{const b=e.target.closest('.t');if(!b)return;const p=b.closest('p'),x=p.parentElement,was=b.getAttribute('aria-expanded')==='true';x.querySelectorAll('.tip').forEach(t=>t.remove());x.querySelectorAll('.t').forEach(t=>t.setAttribute('aria-expanded','false'));if(was)return;const w=[...document.querySelectorAll('#wd dt')].find(t=>t.textContent===b.dataset.t);if(!w)return;b.setAttribute('aria-expanded','true');const d=document.createElement('div');d.className='tip';d.setAttribute('role','status');d.innerHTML=w.nextElementSibling.innerHTML;p.after(d)});
 {const go=()=>{const d=/^#n-/.test(location.hash)&&document.getElementById(location.hash.slice(1));if(!d)return;const b=d.closest('.ar');if(b)b.open=true;(b||d.closest('.st')).scrollIntoView()};addEventListener('hashchange',go);go();addEventListener('load',()=>{const y=scrollY;(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{if(Math.abs(scrollY-y)<200)go()})})}"""
+# 公開時刻のめやす。2027-01-03から、3時までに公開(それより前の紙面は6時のまま)
+PT=lambda x:'T03:00:00+09:00' if x>='2027-01-03' else 'T06:00:00+09:00'
 def dayp(d,prv,nxt):
     """前の日の紙面。今日の紙面と同じ形=面のトップは全文、残りは押すと開く(運営の決定 1/1)"""
     y,m,x,w=jd(d['date']);A=d['articles'];p=f'/first/d/{d["date"]}.html';top=A[0]['h']
     t=f'{long(d["date"])}の経済ニュースをわかりやすく|{NAME}';desc=f'{long(d["date"])}の大事なニュース{len(A)}本を、社会人1年目にもわかる言葉で。{top}。ほか、政治・国際・ビジネス・くらしのニュースと、用語の意味をまとめました。'
-    g=ld(bc(('BizOrder','/'),(NAME,'/first/'),('これまでの紙面','/first/d/'),(long(d['date']),p)),{'@type':'NewsArticle','headline':f'{long(d["date"])}の経済ニュースをわかりやすく','description':desc,'datePublished':d['date']+'T06:00:00+09:00','dateModified':d['date']+'T06:00:00+09:00','inLanguage':'ja','image':[B+'/first/icons/ogp.png'],'author':ORG,'publisher':ORG,'mainEntityOfPage':B+p,'isAccessibleForFree':True})
+    g=ld(bc(('BizOrder','/'),(NAME,'/first/'),('これまでの紙面','/first/d/'),(long(d['date']),p)),{'@type':'NewsArticle','headline':f'{long(d["date"])}の経済ニュースをわかりやすく','description':desc,'datePublished':d['date']+PT(d['date']),'dateModified':d['date']+PT(d['date']),'inLanguage':'ja','image':[B+'/first/icons/ogp.png'],'author':ORG,'publisher':ORG,'mainEntityOfPage':B+p,'isAccessibleForFree':True})
     k=SK.index('特集');men=''.join(f'<a href="#{"top2" if s=="1面" else ID[s]}">{s}</a>' for s in SK)
     T=''.join(f'<dt>{E(k)}</dt><dd>{E(v[0])}。{E(v[1])}。'+(f' <a href="/kw/{v[2]}.html">{E(k)}をくわしく</a>' if len(v)>2 else '')+'</dd>' for k,v in d['terms'].items())
     nav=' '.join(f'<a href="{z["date"]}.html">{lab} {jd(z["date"])[1]}月{jd(z["date"])[2]}日</a>' for lab,z in(('前の日',prv),('次の日',nxt)) if z)
