@@ -14,6 +14,10 @@
  quiz:{q,c:[3つ],a:正解の番号,x:説明},
  articles:[{sec,h,e,w:背景,f:今後の予想,k,s:[媒体名,URL],n,p:点数}],  # 面ごとの1本目が先頭の記事。[ ]で囲んだ言葉に説明が付く。意見の面は w の代わりに w2
  terms:{言葉:[意味,たとえ,用語ページの番号(なくてもよい)]}}
+文体(運営の決定 2027-01-02。混ざると止まる):
+- 新聞と同じ「である調」で書く。対象=前文 lead・本文 e・背景 w・w2・今後 f・n の説明・用語の説明 terms・今日の1問の答え x。「です・ます」を使わない(例:上がりました→上がった/見込みです→見込みだ/可能性があります→可能性がある)
+- やさしい言葉づかいは変えない。「〜なのである」のような、かたい言い回しにはしない。「だ」が続くときは、体言止めや言いかえで変化をつける
+- 例外=話せるひとこと k(人に話す言葉なので「です・ます」でよい)と、「」の中の発言
 説明を付ける言葉(terms)の線引き(運営の決定。いちばん優先):
 - 付ける=①社会で習う用語(地理・歴史・政治・経済) ②理科で習う用語(化学・生物・物理・地学) ③ビジネス・法律・金融・技術などの専門用語
 - 付けない=国語で習うような、ふつうの言葉(補助・人手不足・倒産など)、流行語、人名・チーム名・商品名などの固有名詞
@@ -90,6 +94,11 @@ def check(d):
             if w not in d['terms']: e.append(f'{a["h"]}:「{w}」の説明がない')
         for w in NG&set(re.findall(r'\[(.+?)\]',a['e']+a.get('w',''))): e.append(f'{a["h"]}:「{w}」はだれでも知っている言葉なので、説明を付けない')
         if re.search(r'<(?!/?(p|small|div|b)\b)',a.get('n','')): e.append(a['h']+':n に使えないタグ')
+    # 文体は「である調」(運営の決定)。「」の中の発言と、話せるひとこと k は見ない
+    tx=[('前文',d['lead']),('今日の1問の答え',d['quiz']['x'])]+[(a['h'],a.get(k,'')) for a in A for k in('e','w','w2','f','n')]+[('用語 '+k,x) for k,v in d['terms'].items() for x in v[:2]]
+    for h,x in tx:
+        m=re.search(r'.{0,8}(です|でした|ません|でしょう|ましょう|ください|(?<![励冷済覚澄すだ])(ます|ました))(?=[。、がのか<]|$)',re.sub(r'「[^」]*」','',x))
+        if m: e.append(f'{h}:「です・ます」を「である調」に直す(…{m[0]})')
     for p in [x for x in (d['hero'].get('pc'),d['hero'].get('sp'),d['toku_art']['src']) if x]:
         if not os.path.isfile('first/'+p): e.append('絵がない '+p)
     if not(d['hero'].get('js') or d['hero'].get('pc')): e.append('1面の絵がない')
@@ -98,7 +107,7 @@ def check(d):
 
 # ---- 今日の紙面(画面の形は first/app.js の body() と同じにする)
 def mark(s): return re.sub(r'\[(.+?)\]',lambda m:f'<button class="t" data-t="{E(m[1])}" aria-expanded="false">{E(m[1])}</button>',E(s))
-def why(a,f): return f(a['w'])+('です' if re.search('(から|ため)$',a['w']) else '')+'。'
+def why(a,f): return f(a['w'])+('だ' if re.search('(から|ため)$',a['w']) else '')+'。'
 def nid(t):
     """記事の印(見出しから作る)。first/app.js の nid と同じ計算"""
     h,g=5381,52711;u=t.encode('utf-16-le')
